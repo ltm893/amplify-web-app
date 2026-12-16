@@ -1,21 +1,21 @@
-# CONTEXT.md — web-app-893
+# CONTEXT.md — amplify-web-app
 # Maintainer notes. Setup is in README.md.
 # Last updated: 2026-11-12
 
 ## What this repo is
-Generic, cloneable web frontend add-on for cognito-s3-stack-893.
+Generic, cloneable web frontend add-on for aws-cdk-cognito-s3-base.
 Provides slideshow, dropbox, and calendar as a static web app.
 Served via Amplify Hosting (static files only).
 No pipeline-deploy. No CDK. No Amplify SDK.
 
 ## Repo family
-Full map: [cognito-s3-stack-893](https://github.com/ltm893/cognito-s3-stack-893#repo-family). This repo is the website template. The live fork is `dliv-web`. Neighbors are in [README.md](README.md#repo-family).
+Full map: [aws-cdk-cognito-s3-base](https://github.com/ltm893/aws-cdk-cognito-s3-base#repo-family). This repo is the website template. Neighbors are in [README.md](README.md#repo-family).
 
 ## How to use this repo
 
 ### For forkers
 1. Fork this repo and rename it to `your-domain-web` or similar
-2. Deploy `cognito-s3-stack-893`, then `dropbox-893` and `calendar-893`. `pdf-search-893` is optional. `video-convert-893` needs `dropbox-893` so users can open the finished MP4.
+2. Deploy `aws-cdk-cognito-s3-base`, then `aws-cdk-dropbox` and `aws-cdk-calendar`. `aws-cdk-pdf-search` is optional. `aws-cdk-video-convert` needs `aws-cdk-dropbox` so users can open the finished MP4.
 3. Create a new Amplify Hosting app connected to your fork
 4. Set environment variables in the Amplify console (see below). The region variable is `APP_REGION`. Leave `PDF_SEARCH_API_URL` and `VIDEO_CONVERT_API_URL` blank to hide those tools.
 5. Deploy — `amplify.yml` generates `dliv_outputs.json` from env vars at build time
@@ -35,10 +35,10 @@ No real values ever committed to the repo.
 | `USER_POOL_ID` | `auth.user_pool_id` from `dropbox_outputs.json` | `us-east-1_XXXXXXXXX` |
 | `USER_POOL_CLIENT_ID` | `auth.user_pool_client_id` from `dropbox_outputs.json`. Not the client id in `base_outputs.json`. | `xxxxxxxxxxxxxxxxxx` |
 | `DROPBOX_API_URL` | `api.base_url` from `dropbox_outputs.json` | `https://xxx.execute-api...` |
-| `CALENDAR_API_URL` | calendar-893 API URL. Set this when the site uses the calendar. | `https://xxx.execute-api...` |
+| `CALENDAR_API_URL` | aws-cdk-calendar API URL. Set this when the site uses the calendar. | `https://xxx.execute-api...` |
 | `SLIDESHOW_API_URL` | Slideshow API URL. Blank uses `DROPBOX_API_URL`. | `https://xxx.execute-api...` |
-| `PDF_SEARCH_API_URL` | Optional pdf-search-893 API URL. Blank hides PDF search. | `https://xxx.execute-api...` |
-| `VIDEO_CONVERT_API_URL` | Optional video-convert-893 API URL. Blank hides the video tools. Deploy Dropbox first. | `https://xxx.execute-api...` |
+| `PDF_SEARCH_API_URL` | Optional aws-cdk-pdf-search API URL. Blank hides PDF search. | `https://xxx.execute-api...` |
+| `VIDEO_CONVERT_API_URL` | Optional aws-cdk-video-convert API URL. Blank hides the video tools. Deploy Dropbox first. | `https://xxx.execute-api...` |
 | `SITE_TITLE` | Site name for the sidebar and browser tab. | |
 | `SITE_TAGLINE` | Line under the nav title. | |
 | `SITE_FOOTER` | Line at the bottom of the nav. | |
@@ -94,7 +94,7 @@ No real values ever committed to the repo.
 
 ## Structure
 ```
-web-app-893/
+amplify-web-app/
 ├── frontend/
 │   ├── index.html
 │   ├── calendar.html
@@ -113,11 +113,11 @@ web-app-893/
 ## Status
 `amplify.yml` already writes `frontend/dliv_outputs.json` from the Amplify branch env vars. That file is gitignored. `dliv_outputs.example.json` is the committed schema.
 
-Fork this repo for a new domain. `dliv-web` is the dliv.com deployment of this template, not the repo to fork. Pushing this repo does not rebuild that site. Amplify clones `TEMPLATE_REF` only while building `dliv-web`. Rebuild that Amplify branch after the matching branch here is updated.
+Fork this repo for a new domain. `dliv-web` is the dliv.com deployment of this template, not the repo to fork. Pushing this repo does not rebuild that site. Amplify clones `TEMPLATE_REF` only while building `dliv-web`. Rebuild that Amplify branch after the matching branch here is updated. The GitHub repo is `amplify-web-app`. An existing `web-app-893` checkout is the same tree.
 
 All DLIV Users does not add files or folders. A video there can be renamed or moved inside Videos. Mine uses **Move** to place a file or folder somewhere else in that account. Music, Photos, and Videos stay where they are. **Share on DLIV** copies a Music, Photos, or Videos file or album into a folder named for that account. Every file has **Share**, which opens the device share sheet with that file, and **Remove**. A file larger than 80 MB shares a 12-hour download link instead.
 
-Forgot password is on the sign-in forms. Cognito emails a code, and the form then shows only the code and the new password. The email text is the verification template in `cognito-s3-stack-893`.
+Forgot password is on the sign-in forms. Cognito emails a code, and the form then shows only the code and the new password. The email text is the verification template in `aws-cdk-cognito-s3-base`.
 
 `git push` runs `npm test` with Node 20. Install the hook once with `bash scripts/install-git-hooks.sh`. `SKIP_TESTS=1` skips it.
 
