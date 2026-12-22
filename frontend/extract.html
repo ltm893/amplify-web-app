@@ -4,40 +4,44 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Extract</title>
+  <link rel="stylesheet" href="slideshow.css" />
   <style>
-    body { margin: 0; font-family: Arial, sans-serif; background: #f4f6f8; color: #1e3a5f; }
+    body { margin: 0; background: var(--bg); color: var(--text); }
     header {
       display: flex; justify-content: space-between; align-items: center; gap: 1rem;
-      padding: 0.75rem 1rem; background: #1e3a5f; color: #fff;
+      padding: 0.9rem 1.15rem; background: var(--sidebar-bg); color: #fff;
     }
-    header p { margin: 0; font-size: 0.85rem; }
+    header p { margin: 0; font-size: 0.86rem; color: rgba(255,255,255,0.86); }
     header button, #extract-signin button {
-      background: transparent; color: #fff; border: 1.5px solid rgba(255,255,255,0.5);
-      border-radius: 20px; padding: 0.3rem 0.9rem; cursor: pointer; font: inherit;
+      background: transparent; color: #fff; border: 1px solid rgba(255,255,255,0.35);
+      border-radius: var(--radius-sm); padding: 0.4rem 0.9rem; cursor: pointer; font: inherit; font-weight: 550;
     }
-    header div { display: flex; gap: 0.4rem; }
-    #extract-status, #extract-signin { max-width: 900px; margin: 0 auto; padding: 0.75rem 1rem 0; }
-    #extract-signin p { margin: 0 0 0.5rem; }
+    header button:hover { background: rgba(255,255,255,0.1); border-color: rgba(255,255,255,0.6); }
+    header div { display: flex; gap: 0.45rem; }
+    #extract-status, #extract-signin { max-width: 900px; margin: 0 auto; padding: 1rem 1.15rem 0; }
+    #extract-signin p { margin: 0 0 0.6rem; }
     #extract-signin input {
       display: block; width: 100%; max-width: 22rem; box-sizing: border-box;
-      margin: 0 0 0.5rem; padding: 0.45rem 0.7rem; border: 1.5px solid #dde3ec; border-radius: 8px;
-      font: inherit;
+      margin: 0 0 0.55rem; padding: 0.58rem 0.75rem; border: 1px solid var(--border-strong); border-radius: var(--radius-sm);
+      font: inherit; background: var(--surface); color: var(--text);
     }
-    #extract-signin button { background: #1e3a5f; color: #fff; border-color: #1e3a5f; }
+    #extract-signin input:focus, #extract-signin input:focus-visible { border-color: var(--accent); box-shadow: var(--focus-ring); }
+    #extract-signin button { background: var(--accent); color: #fff; border-color: var(--accent); }
+    #extract-signin button:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
     #extract-signin button.auth-reset-link {
-      display: inline-block; margin: 0.15rem 0 0; padding: 0; border: 0; background: none;
-      color: #1e3a5f; font-size: 0.82rem; text-decoration: underline;
+      display: inline-block; margin: 0.2rem 0 0; padding: 0; border: 0; background: none;
+      color: var(--accent); font-size: 0.84rem; text-decoration: underline;
     }
     #extract-signin .auth-reset-panel { max-width: 22rem; }
     #extract-signin .auth-password-row { position: relative; }
     #extract-signin .auth-password-row input { padding-right: 3.2rem; }
     #extract-signin .auth-show-pwd {
       position: absolute; right: 0.75rem; top: 50%; transform: translateY(-50%);
-      cursor: pointer; font-size: 0.85rem; color: #94a3b8; user-select: none;
+      cursor: pointer; font-size: 0.85rem; color: var(--text-muted); user-select: none;
     }
-    #extract-signin .auth-reset-note { color: #475569; font-size: 0.82rem; line-height: 1.4; }
-    #extract-signin .auth-reset-status { min-height: 1.25em; color: #e11d48; font-size: 0.85rem; }
-    #extract-signin .auth-reset-status.auth-reset-ok { color: #1e3a5f; }
+    #extract-signin .auth-reset-note { color: var(--text-secondary); font-size: 0.84rem; line-height: 1.45; }
+    #extract-signin .auth-reset-status { min-height: 1.25em; color: var(--danger); font-size: 0.85rem; }
+    #extract-signin .auth-reset-status.auth-reset-ok { color: var(--accent); }
     #extract-signin.is-resetting > :not(input[type="email"]):not(.auth-reset-panel),
     #extract-signin.is-resetting .auth-reset-note,
     #extract-signin.is-resetting [data-reset-send],
@@ -45,14 +49,14 @@
     #extract-signin .auth-reset-panel.is-reset-done [data-reset-send],
     #extract-signin .auth-reset-panel.is-reset-done [data-reset-confirm] { display: none; }
     #extract-signin.is-resetting [data-reset-back] { display: block; width: fit-content; margin-top: 0.75rem; }
-    main { max-width: 900px; margin: 0 auto; padding: 1rem; }
+    main { max-width: 900px; margin: 0 auto; padding: 1.15rem; }
     main p { margin: 0; }
-    img { display: block; width: 100%; height: auto; background: #fff; margin: 0 0 1rem; }
+    img { display: block; width: 100%; height: auto; background: var(--surface); margin: 0 0 1rem; border-radius: var(--radius-sm); box-shadow: var(--shadow); }
     @media print {
       header, #extract-status, #extract-signin { display: none; }
       body { background: #fff; }
       main { max-width: none; padding: 0; }
-      img { margin: 0; page-break-after: always; }
+      img { margin: 0; page-break-after: always; box-shadow: none; border-radius: 0; }
     }
   </style>
 </head>
