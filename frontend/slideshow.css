@@ -12,6 +12,8 @@
   --accent-hover: #1d4ed8;
   --accent-soft: #eff6ff;
   --accent-ring: rgba(37, 99, 235, 0.28);
+  --btn: #111827;
+  --btn-hover: #1f2937;
   --danger: #dc2626;
   --success: #15803d;
   --warning: #b45309;
@@ -315,15 +317,15 @@ body.app-shell { display: flex; min-height: 100vh; }
   font-family: var(--font);
   font-weight: 600;
   margin-top: 0.85rem;
-  border: 1px solid var(--accent);
-  background: var(--accent);
+  border: 1px solid var(--btn);
+  background: var(--btn);
   color: #fff;
   transition: background-color 0.15s, border-color 0.15s;
 }
 
 .auth-sign-block button.auth-signin-submit:hover {
-  background: var(--accent-hover);
-  border-color: var(--accent-hover);
+  background: var(--btn-hover);
+  border-color: var(--btn-hover);
 }
 
 .auth-sign-error {
