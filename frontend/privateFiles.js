@@ -1648,17 +1648,17 @@ document.addEventListener("DOMContentLoaded", () => {
   if (dropZone) {
     dropZone.addEventListener("dragover", (e) => {
       e.preventDefault();
-      dropZone.style.borderColor = "#1e3a5f";
-      dropZone.style.background  = "#eef3f8";
+      dropZone.style.borderColor = "var(--accent)";
+      dropZone.style.background  = "var(--accent-soft)";
     });
     dropZone.addEventListener("dragleave", () => {
-      dropZone.style.borderColor = "#b0bec5";
-      dropZone.style.background  = "#f8fafc";
+      dropZone.style.borderColor = "";
+      dropZone.style.background  = "";
     });
     dropZone.addEventListener("drop", async (e) => {
       e.preventDefault();
-      dropZone.style.borderColor = "#b0bec5";
-      dropZone.style.background  = "#f8fafc";
+      dropZone.style.borderColor = "";
+      dropZone.style.background  = "";
       const files = snapshotFileList(e.dataTransfer?.files);
       if (files.length) await handleUpload(files);
     });
