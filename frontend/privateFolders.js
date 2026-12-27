@@ -52,10 +52,10 @@ export function isMineRootListing(tab, prefix, userId) {
   return !prefix || prefix === root;
 }
 
-export function showFileUploadButton(tab, prefix, userId) {
+export function showFileUploadButton(tab, prefix, userId, videoConvertOn = false) {
   if (tab === "shared") return false;
   if (isMineRootListing(tab, prefix, userId)) return false;
-  if (isUnderMineLibrary(tab, prefix, userId, "Videos/")) return false;
+  if (isUnderMineLibrary(tab, prefix, userId, "Videos/")) return !videoConvertOn;
   return true;
 }
 
@@ -141,6 +141,12 @@ export function libraryAddMenuItems(tab, prefix, userId, videoConvertOn) {
       { label: "Folder", action: "folder" },
     ];
   }
+  if (library === "Videos") {
+    return [
+      { label: "Video file", action: "file" },
+      { label: "Folder", action: "folder" },
+    ];
+  }
   if (library === "Music") {
     return [
       { label: "Audio file", action: "file" },
@@ -154,7 +160,7 @@ export function libraryAddMenuItems(tab, prefix, userId, videoConvertOn) {
     ];
   }
   const items = [];
-  if (showFileUploadButton(tab, prefix, userId)) items.push({ label: "File", action: "file" });
+  if (showFileUploadButton(tab, prefix, userId, videoConvertOn)) items.push({ label: "File", action: "file" });
   items.push({ label: "Folder", action: "folder" });
   return items;
 }
@@ -350,6 +356,17 @@ export function musicDirectUploadError(tab, prefix, userId, filename) {
   const ext = dot >= 0 ? base.slice(dot + 1).toLowerCase() : "";
   if (ext === "mp3") return "";
   return `"${base || "This file"}" is not an MP3. Use Convert Format.`;
+}
+
+const DIRECT_VIDEO_EXT = new Set(["mp4", "m4v", "mov", "webm", "mpeg", "mpg", "avi", "mkv", "wmv"]);
+
+export function videoDirectUploadError(tab, prefix, userId, filename) {
+  if (!isUnderMineLibrary(tab, prefix, userId, "Videos/")) return "";
+  const base = String(filename || "").split(/[/\\]/).pop() || "";
+  const dot = base.lastIndexOf(".");
+  const ext = dot >= 0 ? base.slice(dot + 1).toLowerCase() : "";
+  if (DIRECT_VIDEO_EXT.has(ext)) return "";
+  return `"${base || "This file"}" is not a video file.`;
 }
 
 export function compareLibraryFolders(aKey, bKey, prefix) {

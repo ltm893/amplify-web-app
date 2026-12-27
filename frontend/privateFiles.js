@@ -28,6 +28,7 @@ import {
   mineLibraryKeys,
   mineRootPrefix,
   musicDirectUploadError,
+  videoDirectUploadError,
   folderActionItems,
   fileRowMenuItems,
   libraryAddMenuItems,
@@ -287,7 +288,7 @@ function fillLibraryAddMenu() {
 }
 
 function syncUploadButtons() {
-  const showFile = showFileUploadButton(currentTab, currentPrefix, currentUserId);
+  const showFile = showFileUploadButton(currentTab, currentPrefix, currentUserId, videoConvertOn);
   const showVideo = showVideoUploadButton(currentTab, currentPrefix, currentUserId, videoConvertOn);
   const showAdd = showLibraryAddMenu(currentTab, currentPrefix, currentUserId, videoConvertOn);
   const fileBtn = document.getElementById("private-file-upload-btn");
@@ -305,6 +306,7 @@ function syncUploadButtons() {
     const library = listingLibrary(currentTab, currentPrefix, currentUserId);
     if (library === "Music") input.accept = "audio/mpeg,.mp3";
     else if (library === "Photos") input.accept = "image/*";
+    else if (library === "Videos") input.accept = "video/*,.mp4,.mov,.m4v,.webm,.mpeg,.mpg,.avi,.mkv,.wmv";
     else input.removeAttribute("accept");
   }
   if (!showFile) {
@@ -1592,7 +1594,7 @@ async function uploadDiscFolder(fileList) {
 
 // ── Upload ────────────────────────────────────────────────────────────────────
 window.toggleUpload = function () {
-  if (!showFileUploadButton(currentTab, currentPrefix, currentUserId)) return;
+  if (!showFileUploadButton(currentTab, currentPrefix, currentUserId, videoConvertOn)) return;
   const area   = document.getElementById("upload-area");
   const isHidden = area.style.display === "none";
   area.style.display = isHidden ? "block" : "none";
@@ -1737,7 +1739,8 @@ window.handleUpload = async function (overrideFiles = null) {
   let apiUrl = "";
   for (let i = 0; i < files.length; i++) {
     const file = files[i];
-    const blocked = musicDirectUploadError(currentTab, currentPrefix, currentUserId, file.name);
+    const blocked = musicDirectUploadError(currentTab, currentPrefix, currentUserId, file.name)
+      || videoDirectUploadError(currentTab, currentPrefix, currentUserId, file.name);
     if (blocked) {
       failures.push(blocked);
       continue;
