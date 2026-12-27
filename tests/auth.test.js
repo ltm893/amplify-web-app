@@ -5,6 +5,7 @@ import {
   ensureSignedIn,
   isAuthError,
   isPdfSearchEnabled,
+  isCalendarEnabled,
   isVideoConvertEnabled,
   getVideoConvertApiUrl,
   resetAuthForTests,
@@ -13,6 +14,7 @@ import {
   requestPasswordReset,
   signIn,
   syncAncestryNav,
+  syncCalendarNav,
 } from "../frontend/auth.js";
 
 const CONFIG = {
@@ -503,6 +505,33 @@ test("Ancestry nav shows when PDF search API URL is set", async () => {
   assert.equal(await syncAncestryNav(), true);
   assert.equal(nav.hidden, false);
   assert.equal(window.__ancestryEnabled, true);
+});
+
+test("Calendar stays hidden when CALENDAR_API_URL is blank", async () => {
+  assert.equal(await isCalendarEnabled(), false);
+  const nav = { hidden: false };
+  document.querySelectorAll = () => [nav];
+  assert.equal(await syncCalendarNav(), false);
+  assert.equal(nav.hidden, true);
+  assert.equal(window.__calendarEnabled, false);
+});
+
+test("Calendar nav shows when the calendar API URL is set", async () => {
+  fetchImpl = async (url) => {
+    if (String(url).includes("dliv_outputs.json")) {
+      return jsonResponse({
+        ...CONFIG,
+        calendar: { api_url: "https://calendar.example.com/" },
+      });
+    }
+    throw new Error(`Unexpected fetch: ${url}`);
+  };
+  const nav = { hidden: true };
+  document.querySelectorAll = () => [nav];
+  assert.equal(await isCalendarEnabled(), true);
+  assert.equal(await syncCalendarNav(), true);
+  assert.equal(nav.hidden, false);
+  assert.equal(window.__calendarEnabled, true);
 });
 
 test("Video convert stays disabled when VIDEO_CONVERT_API_URL is blank", async () => {

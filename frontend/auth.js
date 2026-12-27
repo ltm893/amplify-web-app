@@ -68,7 +68,27 @@ export async function syncAncestryNav() {
 
 export async function getCalendarApiUrl() {
   const cfg = await getConfig();
-  return cfg.calendar.api_url;
+  return cfg.calendar?.api_url || "";
+}
+
+export async function isCalendarEnabled() {
+  try {
+    const url = String(await getCalendarApiUrl() || "").trim();
+    return /^https?:\/\//i.test(url);
+  } catch {
+    return false;
+  }
+}
+
+/** Hide Calendar nav unless CALENDAR_API_URL is set. */
+export async function syncCalendarNav() {
+  const on = await isCalendarEnabled();
+  if (typeof window !== "undefined") window.__calendarEnabled = on;
+  if (typeof document === "undefined" || typeof document.querySelectorAll !== "function") return on;
+  document.querySelectorAll('[data-nav="calendar"]').forEach((el) => {
+    el.hidden = !on;
+  });
+  return on;
 }
 
 export async function getSlideshowApiUrl() {
