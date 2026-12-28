@@ -10,6 +10,14 @@ function decodePart(value) {
   }
 }
 
+function escapeHtml(value) {
+  return String(value || "")
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;");
+}
+
 export function slideshowPageHash(target) {
   if (!target || typeof target !== "object") return "#slideshows";
   if (target.kind === "users") {
@@ -48,38 +56,48 @@ export function slideshowPageUrl(target, pageHref) {
 
 export function slideshowShareLabel(name) {
   const title = String(name || "").trim() || "Slideshow";
-  return `${title} "on dliv.com"`;
+  return `${title} "on Dliv.com"`;
 }
 
-export function slideshowShareClipboardText(name, url) {
+export function slideshowShareClipboardText(name) {
+  return slideshowShareLabel(name);
+}
+
+export function slideshowShareClipboardHtml(name, url) {
+  const label = escapeHtml(slideshowShareLabel(name));
+  const href = escapeHtml(String(url || "").trim());
+  return href ? `<a href="${href}">${label}</a>` : label;
+}
+
+export async function writeSlideshowShareClipboard(name, url) {
+  const label = slideshowShareClipboardText(name);
   const link = String(url || "").trim();
-  const label = slideshowShareLabel(name);
-  return link ? `${label}\n${link}` : label;
+  if (link && navigator.clipboard?.write && typeof ClipboardItem === "function") {
+    try {
+      await navigator.clipboard.write([
+        new ClipboardItem({
+          "text/html": new Blob([slideshowShareClipboardHtml(name, link)], { type: "text/html" }),
+          "text/plain": new Blob([label], { type: "text/plain" }),
+        }),
+      ]);
+      return;
+    } catch {
+      // Fall through to a plain copy of the working link.
+    }
+  }
+  if (!navigator.clipboard?.writeText) throw new Error("copy");
+  await navigator.clipboard.writeText(link || label);
 }
 
-export const SLIDESHOW_SHARE_ACTION = "share link";
-export const SLIDESHOW_COPIED_ACTION = "Copied link to clipboard";
+export const SLIDESHOW_SHARE_ACTION = "Share";
+export const SLIDESHOW_COPIED_ACTION = "Link copied to Clipboard";
 
-export function fillSlideshowShareButton(button, name, copied = false) {
+export function fillSlideshowShareButton(button, _name, copied = false) {
   if (!button) return;
-  const doc = button.ownerDocument;
-  if (copied) {
-    const action = doc.createElement("span");
-    action.className = "slideshow-share-action";
-    action.textContent = SLIDESHOW_COPIED_ACTION;
-    button.replaceChildren(action);
-    button.setAttribute("aria-label", SLIDESHOW_COPIED_ACTION);
-    return;
-  }
-  const label = slideshowShareLabel(name);
-  const action = doc.createElement("span");
-  action.className = "slideshow-share-action";
-  action.textContent = SLIDESHOW_SHARE_ACTION;
-  const title = doc.createElement("span");
-  title.className = "slideshow-share-name";
-  title.textContent = label;
-  button.replaceChildren(action, title);
-  button.setAttribute("aria-label", `${SLIDESHOW_SHARE_ACTION} ${label}`);
+  const text = copied ? SLIDESHOW_COPIED_ACTION : SLIDESHOW_SHARE_ACTION;
+  button.replaceChildren();
+  button.textContent = text;
+  button.setAttribute("aria-label", text);
 }
 
 export function slideshowNavState(index, count) {

@@ -5,7 +5,8 @@ import {
   slideshowNavState,
   slideshowPageHash,
   slideshowPageUrl,
-  slideshowShareClipboardText,
+  slideshowShareLabel,
+  writeSlideshowShareClipboard,
   fillSlideshowShareButton,
 } from './slideshowShare.js';
 
@@ -418,6 +419,18 @@ function writeSlideshowHash(target) {
   history.replaceState(history.state, '', url);
 }
 
+function setShareLabel(name) {
+  const label = document.getElementById('slideshowShareName');
+  if (!label) return;
+  if (!name) {
+    label.hidden = true;
+    label.textContent = '';
+    return;
+  }
+  label.hidden = false;
+  label.textContent = slideshowShareLabel(name);
+}
+
 function setShareTarget(target) {
   currentShareTarget = target;
   const btn = document.getElementById('slideshowCopyLink');
@@ -427,12 +440,14 @@ function setShareTarget(target) {
     btn.hidden = !target;
     fillSlideshowShareButton(btn, target ? target.name : '');
   }
+  setShareLabel(target ? target.name : '');
   if (status) status.textContent = '';
   if (fallback) {
     fallback.hidden = true;
     fallback.value = '';
   }
   writeSlideshowHash(target);
+  fitSlide();
 }
 
 function familyAlbumListed(name) {
@@ -467,6 +482,7 @@ function stopSharedSlideshowView() {
     btn.hidden = true;
     fillSlideshowShareButton(btn, '');
   }
+  setShareLabel('');
 }
 
 async function applySlideshowHash() {
@@ -510,8 +526,7 @@ async function copySlideshowLink() {
   const url = slideshowPageUrl(currentShareTarget, location.href);
   if (!url) return;
   try {
-    if (!navigator.clipboard?.writeText) throw new Error('copy');
-    await navigator.clipboard.writeText(slideshowShareClipboardText(currentShareTarget?.name, url));
+    await writeSlideshowShareClipboard(currentShareTarget?.name, url);
     fillSlideshowShareButton(btn, currentShareTarget?.name, true);
     if (status) status.textContent = '';
     if (fallback) {
@@ -520,7 +535,7 @@ async function copySlideshowLink() {
     }
   } catch {
     fillSlideshowShareButton(btn, currentShareTarget?.name);
-    if (status) status.textContent = 'Copy this link.';
+    if (status) status.textContent = slideshowShareLabel(currentShareTarget?.name);
     if (fallback) {
       fallback.hidden = false;
       fallback.value = url;
@@ -609,10 +624,12 @@ const fitSlide = () => {
   if (!el || el.hidden || !el.naturalWidth || !el.naturalHeight) return;
   const controls = document.getElementById('controls');
   const caption = document.getElementById('slideCaption');
+  const share = document.querySelector('.slideshow-share-row');
   const maxW = box?.clientWidth || window.innerWidth;
   const top = el.getBoundingClientRect().top;
   const below = (caption && caption.textContent ? caption.offsetHeight + 8 : 0)
     + (controls ? controls.offsetHeight : 0)
+    + (share && share.offsetHeight ? share.offsetHeight + 8 : 0)
     + 12;
   const maxH = Math.max(160, window.innerHeight - top - below);
   const scale = Math.min(maxW / el.naturalWidth, maxH / el.naturalHeight);

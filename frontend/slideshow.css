@@ -220,21 +220,20 @@ body.app-shell { display: flex; min-height: 100vh; }
 }
 #slideshow-picker-card .pdfsearch-select { margin-bottom: 0; flex: 1 1 8rem; }
 .slideshow-share-row {
-  display: flex; flex-wrap: wrap; align-items: center; gap: 0.45rem;
-  margin-top: 0; flex: 0 0 auto; flex-shrink: 0;
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0.55rem;
+  margin: 0.55rem auto 0;
 }
 .slideshow-share-row:not(:has(#slideshowCopyLink:not([hidden]))) { display: none; }
+.slideshow-share-name {
+  margin: 0; color: var(--text-secondary); font-size: 0.86rem; font-weight: 550;
+}
+.slideshow-share-name[hidden] { display: none; }
 #slideshowCopyLink {
-  display: inline-flex; flex-direction: column; align-items: flex-start; gap: 0.04rem;
-  font-size: 0.8rem; padding: 0.28rem 0.65rem; border-radius: var(--radius-sm);
-  cursor: pointer; font-weight: 550; text-align: left;
+  display: inline-flex; align-items: center; justify-content: center;
+  font-size: 0.84rem; padding: 0.38rem 0.9rem; border-radius: var(--radius-sm);
+  cursor: pointer; font-weight: 650;
   border: 1px solid var(--border-strong); background: var(--surface); color: var(--text);
 }
-#slideshowCopyLink .slideshow-share-action { font-weight: 650; line-height: 1.2; }
-#slideshowCopyLink .slideshow-share-name {
-  font-size: 0.72rem; font-weight: 500; line-height: 1.2; color: var(--text-secondary);
-}
-#slideshowCopyLink:hover .slideshow-share-name { color: inherit; }
 #slideshowCopyLink:hover { background: var(--accent-soft); border-color: var(--accent); color: var(--accent-hover); }
 .slideshow-copy-url {
   display: block; width: 100%; margin-top: 0.4rem; min-width: 0; padding: 0.4rem 0.55rem;
@@ -286,7 +285,7 @@ body.app-shell { display: flex; min-height: 100vh; }
 @media (max-width: 600px) {
   .slideshow-picker-row { flex-direction: column; align-items: stretch; gap: 0.4rem; }
   .slideshow-picker-col { width: 100%; }
-  .slideshow-share-row { width: 100%; }
+  .slideshow-share-row { width: 100%; flex-direction: column; }
   #slideshowCopyLink { width: 100%; }
 }
 

@@ -50,11 +50,7 @@
     }
     .private-slideshow-album-meta { color: var(--text-muted); font-size: 0.78rem; font-weight: 400; }
     #private-browser .private-slideshow-album-row .folder-action-btn[data-copy-album] {
-      display: inline-flex; flex-direction: column; align-items: flex-start;
-      white-space: normal; text-align: left; line-height: 1.2;
-    }
-    #private-browser .folder-action-btn[data-copy-album] .slideshow-share-name {
-      display: block; font-size: 0.68rem; font-weight: 500;
+      white-space: nowrap;
     }
     .private-slideshow-photos { list-style: none; padding: 0.4rem 0 0; margin: 0; }
     .private-slideshow-photos li {
@@ -784,15 +780,7 @@
             <select id="selectSharedAlbum" class="pdfsearch-select" aria-label="User slideshows"></select>
             <p id="sharedAlbumStatus" class="slideshow-card-status"></p>
           </div>
-          <div class="slideshow-share-row">
-            <button type="button" id="slideshowCopyLink" hidden aria-label="share link Slideshow &quot;on dliv.com&quot;">
-              <span class="slideshow-share-action">share link</span>
-              <span class="slideshow-share-name">Slideshow "on dliv.com"</span>
-            </button>
-          </div>
         </div>
-        <p id="slideshowCopyStatus" class="slideshow-card-status" role="status"></p>
-        <input id="slideshowCopyUrl" class="slideshow-copy-url" type="text" readonly hidden aria-label="Slideshow link" />
       </div>
       <div id="headerMessage"></div>
       <div id="slideshow-container">
@@ -805,6 +793,12 @@
           <button id="playPauseBtn" title="Play">▶</button>
           <button id="nextBtn" title="Next" disabled>⏭</button>
         </div>
+        <div class="slideshow-share-row">
+          <p id="slideshowShareName" class="slideshow-share-name" hidden>Slideshow "on Dliv.com"</p>
+          <button type="button" id="slideshowCopyLink" hidden aria-label="Share">Share</button>
+        </div>
+        <p id="slideshowCopyStatus" class="slideshow-card-status" role="status"></p>
+        <input id="slideshowCopyUrl" class="slideshow-copy-url" type="text" readonly hidden aria-label="Slideshow link" />
       </div>
     </div>
 

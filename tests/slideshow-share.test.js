@@ -5,6 +5,7 @@ import {
   slideshowNavState,
   slideshowPageHash,
   slideshowPageUrl,
+  slideshowShareClipboardHtml,
   slideshowShareClipboardText,
   slideshowShareLabel,
   SLIDESHOW_COPIED_ACTION,
@@ -61,22 +62,23 @@ test("a slideshow URL is the absolute shareable link", () => {
   assert.equal(slideshowPageUrl({ kind: "family", album: "Bob" }, ""), "");
 });
 
-test("the share label is the slideshow name plus \"on dliv.com\"", () => {
-  assert.equal(slideshowShareLabel("camping2006"), "camping2006 \"on dliv.com\"");
-  assert.equal(slideshowShareLabel("  Reunion  "), "Reunion \"on dliv.com\"");
-  assert.equal(slideshowShareLabel(""), "Slideshow \"on dliv.com\"");
+test("the share label is the slideshow name plus \"on Dliv.com\"", () => {
+  assert.equal(slideshowShareLabel("camping2006"), "camping2006 \"on Dliv.com\"");
+  assert.equal(slideshowShareLabel("  Reunion  "), "Reunion \"on Dliv.com\"");
+  assert.equal(slideshowShareLabel(""), "Slideshow \"on Dliv.com\"");
 });
 
-test("the copied share text is the label and the link", () => {
+test("the copied share text is the slideshow name and not the URL", () => {
+  assert.equal(slideshowShareClipboardText("camping2006"), "camping2006 \"on Dliv.com\"");
   assert.equal(
-    slideshowShareClipboardText("camping2006", "https://dev.dliv.com/#slideshows/camping2006"),
-    "camping2006 \"on dliv.com\"\nhttps://dev.dliv.com/#slideshows/camping2006",
+    slideshowShareClipboardHtml("camping2006", "https://dev.dliv.com/#slideshows/camping2006"),
+    "<a href=\"https://dev.dliv.com/#slideshows/camping2006\">camping2006 &quot;on Dliv.com&quot;</a>",
   );
 });
 
-test("the share button says share link, then Copied link to clipboard", () => {
-  assert.equal(SLIDESHOW_SHARE_ACTION, "share link");
-  assert.equal(SLIDESHOW_COPIED_ACTION, "Copied link to clipboard");
+test("the share button says Share, then Link copied to Clipboard", () => {
+  assert.equal(SLIDESHOW_SHARE_ACTION, "Share");
+  assert.equal(SLIDESHOW_COPIED_ACTION, "Link copied to Clipboard");
 });
 
 test("previous is off on the first photo and next is off on the last", () => {
