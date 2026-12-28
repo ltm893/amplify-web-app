@@ -48,7 +48,13 @@ export function slideshowPageUrl(target, pageHref) {
 
 export function slideshowShareLabel(name) {
   const title = String(name || "").trim() || "Slideshow";
-  return `${title} on Dliv.com`;
+  return `${title} "on dliv.com"`;
+}
+
+export function slideshowShareClipboardText(name, url) {
+  const link = String(url || "").trim();
+  const label = slideshowShareLabel(name);
+  return link ? `${label}\n${link}` : label;
 }
 
 export const SLIDESHOW_SHARE_ACTION = "share link";

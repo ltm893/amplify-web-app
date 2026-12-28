@@ -5,6 +5,7 @@ import {
   slideshowNavState,
   slideshowPageHash,
   slideshowPageUrl,
+  slideshowShareClipboardText,
   fillSlideshowShareButton,
 } from './slideshowShare.js';
 
@@ -510,7 +511,7 @@ async function copySlideshowLink() {
   if (!url) return;
   try {
     if (!navigator.clipboard?.writeText) throw new Error('copy');
-    await navigator.clipboard.writeText(url);
+    await navigator.clipboard.writeText(slideshowShareClipboardText(currentShareTarget?.name, url));
     fillSlideshowShareButton(btn, currentShareTarget?.name, true);
     if (status) status.textContent = '';
     if (fallback) {
