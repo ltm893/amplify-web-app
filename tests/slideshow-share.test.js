@@ -2,8 +2,10 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   parseSlideshowHash,
+  slideshowNavState,
   slideshowPageHash,
   slideshowPageUrl,
+  slideshowShareLabel,
   usersShareTarget,
 } from "../frontend/slideshowShare.js";
 
@@ -54,4 +56,18 @@ test("a slideshow URL is the absolute shareable link", () => {
     "https://dev.dliv.com/#slideshows/users/abc-123/reunion",
   );
   assert.equal(slideshowPageUrl({ kind: "family", album: "Bob" }, ""), "");
+});
+
+test("the share label is the slideshow name plus @dliv.com", () => {
+  assert.equal(slideshowShareLabel("camping2006"), "camping2006@dliv.com");
+  assert.equal(slideshowShareLabel("  Reunion  "), "Reunion@dliv.com");
+  assert.equal(slideshowShareLabel(""), "Slideshow@dliv.com");
+});
+
+test("previous is off on the first photo and next is off on the last", () => {
+  assert.deepEqual(slideshowNavState(0, 4), { prevDisabled: true, nextDisabled: false });
+  assert.deepEqual(slideshowNavState(1, 4), { prevDisabled: false, nextDisabled: false });
+  assert.deepEqual(slideshowNavState(3, 4), { prevDisabled: false, nextDisabled: true });
+  assert.deepEqual(slideshowNavState(0, 1), { prevDisabled: true, nextDisabled: true });
+  assert.deepEqual(slideshowNavState(0, 0), { prevDisabled: true, nextDisabled: true });
 });

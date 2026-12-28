@@ -240,7 +240,11 @@ body.app-shell { display: flex; min-height: 100vh; }
   border-radius: var(--radius);
   box-shadow: var(--shadow);
 }
-#controls { display: flex; justify-content: center; gap: 0.65rem; padding: 1rem 0 0.25rem; }
+#controls {
+  display: flex; justify-content: center; gap: 0.65rem; padding: 1rem 0 0.25rem;
+  opacity: 0; pointer-events: none; transition: opacity 0.5s ease;
+}
+#controls.is-visible { opacity: 1; pointer-events: auto; }
 #controls button {
   font-size: 1.35rem;
   background: var(--surface);
@@ -254,6 +258,11 @@ body.app-shell { display: flex; min-height: 100vh; }
   box-shadow: var(--shadow);
 }
 #controls button:hover { background-color: var(--accent-soft); border-color: var(--accent); }
+#controls button:disabled,
+#controls button:disabled:hover {
+  opacity: 0.38; cursor: default;
+  background: var(--surface); border-color: var(--border); color: var(--text);
+}
 
 @media screen and (min-width: 670px)  { #slide { width: 660px; } }
 @media screen and (min-width: 1280px) { #slide { width: 1000px; } }

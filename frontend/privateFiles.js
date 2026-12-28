@@ -53,7 +53,7 @@ import {
 import { latestJobsByName } from "./videoJobs.js";
 import { clipRequest, clipTimesFromMarks, combineRequest, formatMediaTimestamp, isMineMp4Key, suggestEditName } from "./videoEdit.js";
 import { formatFileSize, formatMediaLength, isPlayableAudioKey, isPlayableVideoKey, keepAppTabTitle, skipMediaTime, VIDEO_NUDGE_SECONDS, VIDEO_SKIP_SECONDS } from "./mediaPlay.js";
-import { slideshowPageUrl, usersShareTarget } from "./slideshowShare.js";
+import { slideshowPageUrl, slideshowShareLabel, usersShareTarget } from "./slideshowShare.js";
 
 let currentPrefix = "";
 let currentUserId = null;
@@ -2790,7 +2790,7 @@ function renderMySlideshows() {
         <button type="button" class="private-slideshow-album-toggle" data-toggle="${encodeURIComponent(id)}">
           ${escapeHtml(title)} <span class="private-slideshow-album-meta">· ${count} photo${count === 1 ? "" : "s"}</span>
         </button>
-        <button type="button" class="folder-action-btn" data-copy-album="${encodeURIComponent(id)}">Copy link</button>
+        <button type="button" class="folder-action-btn" data-copy-album="${encodeURIComponent(id)}">${escapeHtml(slideshowShareLabel(title))}</button>
         <button type="button" class="folder-action-btn" data-remove-album="${encodeURIComponent(id)}">Remove slideshow</button>
       </div>
       <ul class="private-slideshow-photos" ${open ? "" : "hidden"} data-photos="${encodeURIComponent(id)}"></ul>

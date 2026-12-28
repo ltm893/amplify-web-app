@@ -46,6 +46,20 @@ export function slideshowPageUrl(target, pageHref) {
   return `${base}${slideshowPageHash(target)}`;
 }
 
+export function slideshowShareLabel(name) {
+  const title = String(name || "").trim() || "Slideshow";
+  return `${title}@dliv.com`;
+}
+
+export function slideshowNavState(index, count) {
+  const total = Math.max(0, Math.floor(Number(count) || 0));
+  const current = Math.floor(Number(index) || 0);
+  return {
+    prevDisabled: total < 1 || current <= 0,
+    nextDisabled: total < 1 || current >= total - 1,
+  };
+}
+
 export function usersShareTarget(album) {
   const id = String(album?.id || "");
   const slash = id.indexOf("/");

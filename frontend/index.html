@@ -779,7 +779,7 @@
           </div>
         </div>
         <div class="slideshow-share-row">
-          <button type="button" id="slideshowCopyLink" hidden>Copy link</button>
+          <button type="button" id="slideshowCopyLink" hidden>Slideshow@dliv.com</button>
           <p id="slideshowCopyStatus" class="slideshow-card-status" role="status"></p>
           <input id="slideshowCopyUrl" class="slideshow-copy-url" type="text" readonly hidden aria-label="Slideshow link" />
         </div>
@@ -790,10 +790,10 @@
           <img id="slide" alt="" decoding="async" hidden />
         </div>
         <p id="slideCaption"></p>
-        <div id="controls">
-          <button id="prevBtn" title="Previous">⏮</button>
-          <button id="playPauseBtn" title="Pause">⏸</button>
-          <button id="nextBtn" title="Next">⏭</button>
+        <div id="controls" aria-hidden="true">
+          <button id="prevBtn" title="Previous" disabled>⏮</button>
+          <button id="playPauseBtn" title="Play">▶</button>
+          <button id="nextBtn" title="Next" disabled>⏭</button>
         </div>
       </div>
     </div>
