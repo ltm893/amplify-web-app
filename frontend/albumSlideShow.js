@@ -526,7 +526,7 @@ async function copySlideshowLink() {
   const url = slideshowPageUrl(currentShareTarget, location.href);
   if (!url) return;
   try {
-    await writeSlideshowShareClipboard(currentShareTarget?.name, url);
+    await writeSlideshowShareClipboard(currentShareTarget?.name);
     fillSlideshowShareButton(btn, currentShareTarget?.name, true);
     if (status) status.textContent = '';
     if (fallback) {
