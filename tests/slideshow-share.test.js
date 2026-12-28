@@ -58,10 +58,10 @@ test("a slideshow URL is the absolute shareable link", () => {
   assert.equal(slideshowPageUrl({ kind: "family", album: "Bob" }, ""), "");
 });
 
-test("the share label is the slideshow name plus @dliv.com", () => {
-  assert.equal(slideshowShareLabel("camping2006"), "camping2006@dliv.com");
-  assert.equal(slideshowShareLabel("  Reunion  "), "Reunion@dliv.com");
-  assert.equal(slideshowShareLabel(""), "Slideshow@dliv.com");
+test("the share label is the slideshow name plus on Dliv.com", () => {
+  assert.equal(slideshowShareLabel("camping2006"), "camping2006 on Dliv.com");
+  assert.equal(slideshowShareLabel("  Reunion  "), "Reunion on Dliv.com");
+  assert.equal(slideshowShareLabel(""), "Slideshow on Dliv.com");
 });
 
 test("previous is off on the first photo and next is off on the last", () => {

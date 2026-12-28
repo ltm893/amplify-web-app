@@ -49,6 +49,13 @@
       background: transparent !important; color: var(--accent) !important; text-decoration: underline;
     }
     .private-slideshow-album-meta { color: var(--text-muted); font-size: 0.78rem; font-weight: 400; }
+    #private-browser .private-slideshow-album-row .folder-action-btn[data-copy-album] {
+      display: inline-flex; flex-direction: column; align-items: flex-start;
+      white-space: normal; text-align: left; line-height: 1.2;
+    }
+    #private-browser .folder-action-btn[data-copy-album] .slideshow-share-name {
+      display: block; font-size: 0.68rem; font-weight: 500;
+    }
     .private-slideshow-photos { list-style: none; padding: 0.4rem 0 0; margin: 0; }
     .private-slideshow-photos li {
       display: flex; align-items: center; gap: 0.6rem; padding: 0.45rem 0;
@@ -779,7 +786,10 @@
           </div>
         </div>
         <div class="slideshow-share-row">
-          <button type="button" id="slideshowCopyLink" hidden>Slideshow@dliv.com</button>
+          <button type="button" id="slideshowCopyLink" hidden aria-label="Share Slideshow on Dliv.com">
+            <span class="slideshow-share-action">Share</span>
+            <span class="slideshow-share-name">Slideshow on Dliv.com</span>
+          </button>
           <p id="slideshowCopyStatus" class="slideshow-card-status" role="status"></p>
           <input id="slideshowCopyUrl" class="slideshow-copy-url" type="text" readonly hidden aria-label="Slideshow link" />
         </div>

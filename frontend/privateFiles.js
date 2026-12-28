@@ -2790,7 +2790,7 @@ function renderMySlideshows() {
         <button type="button" class="private-slideshow-album-toggle" data-toggle="${encodeURIComponent(id)}">
           ${escapeHtml(title)} <span class="private-slideshow-album-meta">· ${count} photo${count === 1 ? "" : "s"}</span>
         </button>
-        <button type="button" class="folder-action-btn" data-copy-album="${encodeURIComponent(id)}">${escapeHtml(slideshowShareLabel(title))}</button>
+        <button type="button" class="folder-action-btn" data-copy-album="${encodeURIComponent(id)}" aria-label="Share ${escapeHtml(slideshowShareLabel(title))}"><span class="slideshow-share-action">Share</span><span class="slideshow-share-name">${escapeHtml(slideshowShareLabel(title))}</span></button>
         <button type="button" class="folder-action-btn" data-remove-album="${encodeURIComponent(id)}">Remove slideshow</button>
       </div>
       <ul class="private-slideshow-photos" ${open ? "" : "hidden"} data-photos="${encodeURIComponent(id)}"></ul>

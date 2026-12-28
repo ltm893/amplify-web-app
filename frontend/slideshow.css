@@ -213,10 +213,16 @@ body.app-shell { display: flex; min-height: 100vh; }
 }
 .slideshow-share-row:not(:has(#slideshowCopyLink:not([hidden]))) { display: none; }
 #slideshowCopyLink {
+  display: inline-flex; flex-direction: column; align-items: flex-start; gap: 0.08rem;
   font-size: 0.84rem; padding: 0.42rem 0.85rem; border-radius: var(--radius-sm);
-  cursor: pointer; font-weight: 550;
+  cursor: pointer; font-weight: 550; text-align: left;
   border: 1px solid var(--border-strong); background: var(--surface); color: var(--text);
 }
+#slideshowCopyLink .slideshow-share-action { font-weight: 650; line-height: 1.2; }
+#slideshowCopyLink .slideshow-share-name {
+  font-size: 0.76rem; font-weight: 500; line-height: 1.25; color: var(--text-secondary);
+}
+#slideshowCopyLink:hover .slideshow-share-name { color: inherit; }
 #slideshowCopyLink:hover { background: var(--accent-soft); border-color: var(--accent); color: var(--accent-hover); }
 .slideshow-copy-url {
   flex: 1 1 16rem; min-width: 0; padding: 0.4rem 0.55rem;

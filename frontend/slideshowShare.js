@@ -48,7 +48,21 @@ export function slideshowPageUrl(target, pageHref) {
 
 export function slideshowShareLabel(name) {
   const title = String(name || "").trim() || "Slideshow";
-  return `${title}@dliv.com`;
+  return `${title} on Dliv.com`;
+}
+
+export function fillSlideshowShareButton(button, name) {
+  if (!button) return;
+  const label = slideshowShareLabel(name);
+  const doc = button.ownerDocument;
+  const action = doc.createElement("span");
+  action.className = "slideshow-share-action";
+  action.textContent = "Share";
+  const title = doc.createElement("span");
+  title.className = "slideshow-share-name";
+  title.textContent = label;
+  button.replaceChildren(action, title);
+  button.setAttribute("aria-label", `Share ${label}`);
 }
 
 export function slideshowNavState(index, count) {

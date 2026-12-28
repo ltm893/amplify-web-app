@@ -5,7 +5,7 @@ import {
   slideshowNavState,
   slideshowPageHash,
   slideshowPageUrl,
-  slideshowShareLabel,
+  fillSlideshowShareButton,
 } from './slideshowShare.js';
 
 let ALBUMS_URL = '';
@@ -422,7 +422,7 @@ function setShareTarget(target) {
   const fallback = document.getElementById('slideshowCopyUrl');
   if (btn) {
     btn.hidden = !target;
-    btn.textContent = target ? slideshowShareLabel(target.name) : slideshowShareLabel('');
+    fillSlideshowShareButton(btn, target ? target.name : '');
   }
   if (status) status.textContent = '';
   if (fallback) {
@@ -462,7 +462,7 @@ function stopSharedSlideshowView() {
   const btn = document.getElementById('slideshowCopyLink');
   if (btn) {
     btn.hidden = true;
-    btn.textContent = slideshowShareLabel('');
+    fillSlideshowShareButton(btn, '');
   }
 }
 
@@ -516,7 +516,7 @@ async function copySlideshowLink() {
       fallback.value = '';
     }
   } catch {
-    if (btn) btn.textContent = slideshowShareLabel(currentShareTarget?.name);
+    fillSlideshowShareButton(btn, currentShareTarget?.name);
     if (status) status.textContent = 'Copy this link.';
     if (fallback) {
       fallback.hidden = false;
