@@ -28,6 +28,7 @@ import {
   mineLibraryKeys,
   mineRootPrefix,
   musicDirectUploadError,
+  videoDirectUploadError,
   folderActionItems,
   fileRowMenuItems,
   libraryAddMenuItems,
@@ -52,6 +53,7 @@ import {
 import { latestJobsByName } from "./videoJobs.js";
 import { clipRequest, clipTimesFromMarks, combineRequest, formatMediaTimestamp, isMineMp4Key, suggestEditName } from "./videoEdit.js";
 import { formatFileSize, formatMediaLength, isPlayableAudioKey, isPlayableVideoKey, keepAppTabTitle, skipMediaTime, VIDEO_NUDGE_SECONDS, VIDEO_SKIP_SECONDS } from "./mediaPlay.js";
+import { slideshowPageUrl, usersShareTarget } from "./slideshowShare.js";
 
 let currentPrefix = "";
 let currentUserId = null;
@@ -287,7 +289,7 @@ function fillLibraryAddMenu() {
 }
 
 function syncUploadButtons() {
-  const showFile = showFileUploadButton(currentTab, currentPrefix, currentUserId);
+  const showFile = showFileUploadButton(currentTab, currentPrefix, currentUserId, videoConvertOn);
   const showVideo = showVideoUploadButton(currentTab, currentPrefix, currentUserId, videoConvertOn);
   const showAdd = showLibraryAddMenu(currentTab, currentPrefix, currentUserId, videoConvertOn);
   const fileBtn = document.getElementById("private-file-upload-btn");
@@ -305,6 +307,7 @@ function syncUploadButtons() {
     const library = listingLibrary(currentTab, currentPrefix, currentUserId);
     if (library === "Music") input.accept = "audio/mpeg,.mp3";
     else if (library === "Photos") input.accept = "image/*";
+    else if (library === "Videos") input.accept = "video/*,.mp4,.mov,.m4v,.webm,.mpeg,.mpg,.avi,.mkv,.wmv";
     else input.removeAttribute("accept");
   }
   if (!showFile) {
@@ -1592,7 +1595,7 @@ async function uploadDiscFolder(fileList) {
 
 // ── Upload ────────────────────────────────────────────────────────────────────
 window.toggleUpload = function () {
-  if (!showFileUploadButton(currentTab, currentPrefix, currentUserId)) return;
+  if (!showFileUploadButton(currentTab, currentPrefix, currentUserId, videoConvertOn)) return;
   const area   = document.getElementById("upload-area");
   const isHidden = area.style.display === "none";
   area.style.display = isHidden ? "block" : "none";
@@ -1737,7 +1740,8 @@ window.handleUpload = async function (overrideFiles = null) {
   let apiUrl = "";
   for (let i = 0; i < files.length; i++) {
     const file = files[i];
-    const blocked = musicDirectUploadError(currentTab, currentPrefix, currentUserId, file.name);
+    const blocked = musicDirectUploadError(currentTab, currentPrefix, currentUserId, file.name)
+      || videoDirectUploadError(currentTab, currentPrefix, currentUserId, file.name);
     if (blocked) {
       failures.push(blocked);
       continue;
@@ -2786,6 +2790,7 @@ function renderMySlideshows() {
         <button type="button" class="private-slideshow-album-toggle" data-toggle="${encodeURIComponent(id)}">
           ${escapeHtml(title)} <span class="private-slideshow-album-meta">· ${count} photo${count === 1 ? "" : "s"}</span>
         </button>
+        <button type="button" class="folder-action-btn" data-copy-album="${encodeURIComponent(id)}">Copy link</button>
         <button type="button" class="folder-action-btn" data-remove-album="${encodeURIComponent(id)}">Remove slideshow</button>
       </div>
       <ul class="private-slideshow-photos" ${open ? "" : "hidden"} data-photos="${encodeURIComponent(id)}"></ul>
@@ -2794,9 +2799,30 @@ function renderMySlideshows() {
   list.querySelectorAll("[data-toggle]").forEach((btn) => {
     btn.addEventListener("click", () => toggleMySlideshow(decodeURIComponent(btn.dataset.toggle || "")));
   });
+  list.querySelectorAll("[data-copy-album]").forEach((btn) => {
+    btn.addEventListener("click", () => copyMySlideshowLink(decodeURIComponent(btn.dataset.copyAlbum || ""), btn));
+  });
   list.querySelectorAll("[data-remove-album]").forEach((btn) => {
     btn.addEventListener("click", () => removeMySlideshow(decodeURIComponent(btn.dataset.removeAlbum || "")));
   });
+}
+
+async function copyMySlideshowLink(id, btn) {
+  const album = mySlideshows.find((a) => a.id === id);
+  const status = document.getElementById("private-slideshows-status");
+  const url = slideshowPageUrl(usersShareTarget(album), location.href);
+  if (!url) {
+    if (status) status.textContent = "Could not make a link for this slideshow.";
+    return;
+  }
+  try {
+    if (!navigator.clipboard?.writeText) throw new Error("copy");
+    await navigator.clipboard.writeText(url);
+    if (btn) btn.textContent = "Copied";
+    if (status) status.textContent = "";
+  } catch {
+    if (status) status.textContent = url;
+  }
 }
 
 async function toggleMySlideshow(id) {

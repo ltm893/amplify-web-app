@@ -15,9 +15,9 @@ Full map: [aws-cdk-cognito-s3-base](https://github.com/ltm893/aws-cdk-cognito-s3
 
 ### For forkers
 1. Fork this repo and rename it to `your-domain-web` or similar
-2. Deploy `aws-cdk-cognito-s3-base`, then `aws-cdk-dropbox` and `aws-cdk-calendar`. `aws-cdk-pdf-search` is optional. `aws-cdk-video-convert` needs `aws-cdk-dropbox` so users can open the finished MP4.
+2. Deploy `aws-cdk-cognito-s3-base`, then `aws-cdk-dropbox`. `aws-cdk-calendar` and `aws-cdk-pdf-search` are optional. `aws-cdk-video-convert` needs `aws-cdk-dropbox` so users can open the finished MP4.
 3. Create a new Amplify Hosting app connected to your fork
-4. Set environment variables in the Amplify console (see below). The region variable is `APP_REGION`. Leave `PDF_SEARCH_API_URL` and `VIDEO_CONVERT_API_URL` blank to hide those tools.
+4. Set environment variables in the Amplify console (see below). The region variable is `APP_REGION`. Leave `CALENDAR_API_URL`, `PDF_SEARCH_API_URL`, and `VIDEO_CONVERT_API_URL` blank to hide those tools.
 5. Deploy — `amplify.yml` generates `dliv_outputs.json` from env vars at build time
 6. Your real AWS resource IDs never touch the repo
 
@@ -35,7 +35,7 @@ No real values ever committed to the repo.
 | `USER_POOL_ID` | `auth.user_pool_id` from `dropbox_outputs.json` | `us-east-1_XXXXXXXXX` |
 | `USER_POOL_CLIENT_ID` | `auth.user_pool_client_id` from `dropbox_outputs.json`. Not the client id in `base_outputs.json`. | `xxxxxxxxxxxxxxxxxx` |
 | `DROPBOX_API_URL` | `api.base_url` from `dropbox_outputs.json` | `https://xxx.execute-api...` |
-| `CALENDAR_API_URL` | aws-cdk-calendar API URL. Set this when the site uses the calendar. | `https://xxx.execute-api...` |
+| `CALENDAR_API_URL` | Optional aws-cdk-calendar API URL. Blank hides Calendar. | `https://xxx.execute-api...` |
 | `SLIDESHOW_API_URL` | Slideshow API URL. Blank uses `DROPBOX_API_URL`. | `https://xxx.execute-api...` |
 | `PDF_SEARCH_API_URL` | Optional aws-cdk-pdf-search API URL. Blank hides PDF search. | `https://xxx.execute-api...` |
 | `VIDEO_CONVERT_API_URL` | Optional aws-cdk-video-convert API URL. Blank hides the video tools. Deploy Dropbox first. | `https://xxx.execute-api...` |
@@ -60,6 +60,7 @@ No real values ever committed to the repo.
 | `frontend/calendar.html` | Calendar page |
 | `frontend/auth.js` | Raw Cognito SRP — no Amplify SDK |
 | `frontend/albumSlideShow.js` | Slideshow |
+| `frontend/slideshowShare.js` | Shareable links for public slideshows |
 | `frontend/privateFiles.js` | Dropbox file browser |
 | `frontend/calendar.js` | Calendar CRUD |
 | `frontend/slideshow.css` | Shared styles |
@@ -100,6 +101,7 @@ amplify-web-app/
 │   ├── calendar.html
 │   ├── auth.js
 │   ├── albumSlideShow.js
+│   ├── slideshowShare.js
 │   ├── privateFiles.js
 │   ├── calendar.js
 │   ├── slideshow.css
@@ -121,4 +123,4 @@ Forgot password is on the sign-in forms. Cognito emails a code, and the form the
 
 `git push` runs `npm test` with Node 20. Install the hook once with `bash scripts/install-git-hooks.sh`. `SKIP_TESTS=1` skips it.
 
-PDF search and video convert stay off when `PDF_SEARCH_API_URL` and `VIDEO_CONVERT_API_URL` are blank.
+Calendar, PDF search, and video convert stay off when `CALENDAR_API_URL`, `PDF_SEARCH_API_URL`, and `VIDEO_CONVERT_API_URL` are blank.

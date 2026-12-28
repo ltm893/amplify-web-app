@@ -2,6 +2,7 @@
 import {
   ensureSignedIn, signIn, signOut, authFetch, isAuthError, isNewPasswordRequired, getCalendarApiUrl, loadingHtml,
   syncAncestryNav,
+  syncCalendarNav,
 } from "./auth.js";
 
 let currentYear, currentMonth;
@@ -20,6 +21,10 @@ function showCalContent() {
 // ── Init ──────────────────────────────────────────────────────────────────────
 window.initCalendar = async function () {
   await syncAncestryNav();
+  if (!(await syncCalendarNav())) {
+    location.replace("/index.html");
+    return;
+  }
   if (await ensureSignedIn()) {
     const now    = new Date();
     currentYear  = now.getFullYear();
@@ -215,3 +220,4 @@ function escHtml(str) {
 }
 
 syncAncestryNav();
+syncCalendarNav();

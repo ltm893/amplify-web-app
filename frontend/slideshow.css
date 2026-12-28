@@ -207,6 +207,22 @@ body.app-shell { display: flex; min-height: 100vh; }
   font-size: 0.8rem; font-weight: 600;
 }
 #slideshow-picker-card .pdfsearch-select { margin-bottom: 0; }
+.slideshow-share-row {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 0.55rem;
+  margin-top: 0.85rem;
+}
+.slideshow-share-row:not(:has(#slideshowCopyLink:not([hidden]))) { display: none; }
+#slideshowCopyLink {
+  font-size: 0.84rem; padding: 0.42rem 0.85rem; border-radius: var(--radius-sm);
+  cursor: pointer; font-weight: 550;
+  border: 1px solid var(--border-strong); background: var(--surface); color: var(--text);
+}
+#slideshowCopyLink:hover { background: var(--accent-soft); border-color: var(--accent); color: var(--accent-hover); }
+.slideshow-copy-url {
+  flex: 1 1 16rem; min-width: 0; padding: 0.4rem 0.55rem;
+  border: 1px solid var(--border); border-radius: var(--radius-sm);
+  background: var(--surface-muted); color: var(--text); font-size: 0.8rem;
+}
 #slideCaption {
   margin: 0.7rem auto 0; max-width: 90%; text-align: center;
   color: var(--text-secondary); font-size: 0.95rem; line-height: 1.45; min-height: 1.2em;

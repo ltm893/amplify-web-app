@@ -8,9 +8,9 @@ No Amplify SDK. `auth.js` uses raw Cognito SRP. Tokens live in `localStorage` an
 
 ## Features
 
-- **Slideshows** — public albums from `aws-cdk-dropbox` (`GET /albums`)
+- **Slideshows** — public albums from `aws-cdk-dropbox` (`GET /albums`). A link opens one album, and **Copy link** copies that address. User slideshows use the same kind of link.
 - **Dropbox** — private files (Cognito JWT). All DLIV Users has no Add. A video there can be renamed or moved to another folder under Videos. From Mine, **Move** places a file or folder somewhere else in that account, and **Share on DLIV** copies a Music, Photos, or Videos file or album into a folder with that person's name. Every file also has **Share**, which opens the device share sheet with that file, and **Remove**. A file larger than 80 MB shares a 12-hour download link instead. Clip and Combine on an All DLIV Users video save the new MP4 in that folder when video convert is on.
-- **Calendar** — CRUD via `aws-cdk-calendar`
+- **Calendar** — shown when `CALENDAR_API_URL` is set (`aws-cdk-calendar`)
 - **PDF Search** — shown when `PDF_SEARCH_API_URL` is set (`aws-cdk-pdf-search`). Search, plus multipart S3 intake of PDFs into the docs bucket.
 
 ## Repo family
@@ -22,14 +22,14 @@ This repo is the website template. Sign-in uses the Cognito user pool from `aws-
 | Repo | Variable |
 |------|----------|
 | `aws-cdk-dropbox` | `DROPBOX_API_URL` |
-| `aws-cdk-calendar` | `CALENDAR_API_URL` |
+| `aws-cdk-calendar` | `CALENDAR_API_URL` (hidden when blank) |
 | `aws-cdk-pdf-search` | `PDF_SEARCH_API_URL` (hidden when blank). OCR search and multipart S3 intake |
 | `aws-cdk-video-convert` | `VIDEO_CONVERT_API_URL` (hidden when blank). Needs `aws-cdk-dropbox`. Finished MP4s open from the Dropbox file list |
 
 ## Prerequisites
 
-1. Deploy `aws-cdk-cognito-s3-base`, then `aws-cdk-dropbox` and `aws-cdk-calendar`.
-2. Optionally deploy `aws-cdk-pdf-search`. Deploy `aws-cdk-video-convert` only after `aws-cdk-dropbox`. Leave an API URL blank to hide that tool.
+1. Deploy `aws-cdk-cognito-s3-base`, then `aws-cdk-dropbox`.
+2. Optionally deploy `aws-cdk-calendar` and `aws-cdk-pdf-search`. Deploy `aws-cdk-video-convert` only after `aws-cdk-dropbox`. Leave an API URL blank to hide that tool.
 3. Create an Amplify Hosting app pointed at this repo (or your fork).
 4. Set environment variables on the Amplify branch (below).
 5. Push. `amplify.yml` writes `frontend/dliv_outputs.json` at build time.
@@ -46,7 +46,7 @@ Set these on the Amplify **branch** (not in the repo):
 | `USER_POOL_ID` | yes | `auth.user_pool_id` from `dropbox_outputs.json` |
 | `USER_POOL_CLIENT_ID` | yes | `auth.user_pool_client_id` from `dropbox_outputs.json`. Not the client id in `base_outputs.json`. |
 | `DROPBOX_API_URL` | yes | `api.base_url` from `dropbox_outputs.json` |
-| `CALENDAR_API_URL` | if using calendar | `aws-cdk-calendar` API URL |
+| `CALENDAR_API_URL` | if using calendar | `aws-cdk-calendar` API URL. Blank hides Calendar. |
 | `SLIDESHOW_API_URL` | no | Defaults to `DROPBOX_API_URL` |
 | `PDF_SEARCH_API_URL` | if using PDF search | `aws-cdk-pdf-search` API URL (search and multipart S3 intake). The nav says **PDF Search** unless `SITE_PDF_SEARCH_LABEL` is set. |
 | `VIDEO_CONVERT_API_URL` | no | `aws-cdk-video-convert` API URL. Blank hides the video tools. |

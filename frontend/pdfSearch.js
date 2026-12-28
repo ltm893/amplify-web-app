@@ -2,6 +2,7 @@
 import {
   signIn, signOut, ensureSignedIn, authFetch, isAuthError, isNewPasswordRequired, getPdfSearchApiUrl, loadingHtml,
   syncAncestryNav,
+  syncCalendarNav,
 } from "./auth.js";
 import { putObject, putMultipart } from "./s3Upload.js";
 import { extractPageList, extractPrintUrl, extractClipboardState, extractOverlayAction, extractKeysToRemove, extractPageCountStatus, extractButtonLabel, extractPanelOpenAfterSave, nextExtractRange, keptExtractItems, groupExtractRanges } from "./extractPages.js";
@@ -2233,3 +2234,4 @@ document.getElementById("pdfsearch-viewer-extract-overlay")?.addEventListener("c
 });
 
 await syncAncestryNav();
+await syncCalendarNav();

@@ -35,6 +35,7 @@ import {
   showVideosFileMenu,
   videosFileMenuItems,
   musicDirectUploadError,
+  videoDirectUploadError,
   jobMusicFolderLabel,
   jobMusicFolderPrefix,
 } from "../frontend/privateFolders.js";
@@ -74,9 +75,11 @@ test("Videos has Upload Video but not + File; Music and Photos have + File only"
   const music = mineLibraryKey(sub, "Music/");
   assert.equal(showFileUploadButton("mine", root, sub), false);
   assert.equal(showVideoUploadButton("mine", root, sub, true), false);
-  assert.equal(showFileUploadButton("mine", videos, sub), false);
+  assert.equal(showFileUploadButton("mine", videos, sub, false), true);
+  assert.equal(showFileUploadButton("mine", videos, sub, true), false);
   assert.equal(showVideoUploadButton("mine", videos, sub, true), true);
-  assert.equal(showFileUploadButton("mine", `${videos}clips/`, sub), false);
+  assert.equal(showFileUploadButton("mine", `${videos}clips/`, sub, false), true);
+  assert.equal(showFileUploadButton("mine", `${videos}clips/`, sub, true), false);
   assert.equal(showVideoUploadButton("mine", `${videos}clips/`, sub, true), true);
   assert.equal(showFileUploadButton("mine", photos, sub), true);
   assert.equal(showVideoUploadButton("mine", photos, sub, true), false);
@@ -144,7 +147,7 @@ test("Music and Photos use the Add menu and a hover file menu like Videos", () =
   assert.equal(showLibraryAddMenu("shared", "Music/", sub, true), false);
   assert.equal(showLibraryAddMenu("shared", "Videos/", sub, true), false);
   assert.equal(showLibraryAddMenu("mine", videos, sub, false), true);
-  assert.deepEqual(libraryAddMenuItems("mine", videos, sub, false).map((item) => item.label), ["Folder"]);
+  assert.deepEqual(libraryAddMenuItems("mine", videos, sub, false).map((item) => item.label), ["Video file", "Folder"]);
   assert.deepEqual(libraryAddMenuItems("shared", "", sub, true).map((item) => item.label), []);
   assert.deepEqual(libraryAddMenuItems("shared", "Photos/Family/", sub, true).map((item) => item.label), []);
   assert.deepEqual(libraryAddMenuItems("shared", "Videos/", sub, true).map((item) => item.label), []);
@@ -233,6 +236,10 @@ test("Music + File rejects anything that is not an mp3", () => {
   assert.match(musicDirectUploadError("mine", music, sub, "song.wav"), /not an MP3/);
   assert.equal(musicDirectUploadError("mine", videos, sub, "clip.mov"), "");
   assert.equal(musicDirectUploadError("mine", mineLibraryKey(sub, "Photos/"), sub, "pic.jpg"), "");
+  assert.equal(videoDirectUploadError("mine", videos, sub, "gifdemo-test.mp4"), "");
+  assert.equal(videoDirectUploadError("mine", videos, sub, "clip.mov"), "");
+  assert.match(videoDirectUploadError("mine", videos, sub, "notes.txt"), /not a video file/);
+  assert.equal(videoDirectUploadError("mine", music, sub, "song.mp3"), "");
 });
 
 test("audio jobs link to a dated Music album folder", () => {
