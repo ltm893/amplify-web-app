@@ -226,7 +226,9 @@ body.app-shell { display: flex; min-height: 100vh; }
 .slideshow-share-row:not(:has(#slideshowCopyLink:not([hidden]))) { display: none; }
 .slideshow-share-name {
   margin: 0; color: var(--text-secondary); font-size: 0.86rem; font-weight: 550;
+  text-decoration: underline;
 }
+.slideshow-share-name:hover { color: var(--accent-hover); }
 .slideshow-share-name[hidden] { display: none; }
 #slideshowCopyLink {
   display: inline-flex; align-items: center; justify-content: center;

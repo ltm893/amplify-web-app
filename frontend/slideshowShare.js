@@ -10,6 +10,14 @@ function decodePart(value) {
   }
 }
 
+function escapeHtml(value) {
+  return String(value || "")
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;");
+}
+
 export function slideshowPageHash(target) {
   if (!target || typeof target !== "object") return "#slideshows";
   if (target.kind === "users") {
@@ -55,8 +63,54 @@ export function slideshowShareClipboardText(name) {
   return String(name || "").trim() || "Slideshow";
 }
 
-export async function writeSlideshowShareClipboard(name) {
+export function slideshowShareClipboardHtml(name, url) {
+  const label = escapeHtml(slideshowShareClipboardText(name));
+  const href = escapeHtml(String(url || "").trim());
+  return href ? `<a href="${href}">${label}</a>` : label;
+}
+
+function copyNamedLinkFromPage(html) {
+  if (typeof document === "undefined") return false;
+  const host = document.createElement("div");
+  host.setAttribute("contenteditable", "true");
+  host.innerHTML = html;
+  host.style.position = "fixed";
+  host.style.left = "-9999px";
+  host.style.top = "0";
+  document.body.appendChild(host);
+  const selection = window.getSelection();
+  const range = document.createRange();
+  range.selectNodeContents(host);
+  selection.removeAllRanges();
+  selection.addRange(range);
+  let copied = false;
+  try {
+    copied = document.execCommand("copy");
+  } catch {
+    copied = false;
+  }
+  selection.removeAllRanges();
+  host.remove();
+  return copied;
+}
+
+export async function writeSlideshowShareClipboard(name, url) {
   const text = slideshowShareClipboardText(name);
+  const html = slideshowShareClipboardHtml(name, url);
+  if (navigator.clipboard?.write && typeof ClipboardItem === "function") {
+    try {
+      await navigator.clipboard.write([
+        new ClipboardItem({
+          "text/html": new Blob([html], { type: "text/html" }),
+          "text/plain": new Blob([text], { type: "text/plain" }),
+        }),
+      ]);
+      return;
+    } catch {
+      // Keep the visible copy as the slideshow name.
+    }
+  }
+  if (copyNamedLinkFromPage(html)) return;
   if (!navigator.clipboard?.writeText) throw new Error("copy");
   await navigator.clipboard.writeText(text);
 }

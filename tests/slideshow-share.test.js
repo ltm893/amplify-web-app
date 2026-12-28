@@ -5,6 +5,7 @@ import {
   slideshowNavState,
   slideshowPageHash,
   slideshowPageUrl,
+  slideshowShareClipboardHtml,
   slideshowShareClipboardText,
   slideshowShareLabel,
   SLIDESHOW_COPIED_ACTION,
@@ -71,6 +72,13 @@ test("the copied share text is just the slideshow name", () => {
   assert.equal(slideshowShareClipboardText("camping2006"), "camping2006");
   assert.equal(slideshowShareClipboardText("  Reunion  "), "Reunion");
   assert.equal(slideshowShareClipboardText(""), "Slideshow");
+});
+
+test("the copied share name is a link to the slideshow", () => {
+  assert.equal(
+    slideshowShareClipboardHtml("camping2006", "https://dev.dliv.com/#slideshows/camping2006"),
+    "<a href=\"https://dev.dliv.com/#slideshows/camping2006\">camping2006</a>",
+  );
 });
 
 test("the share button says Share, then Link copied to Clipboard", () => {

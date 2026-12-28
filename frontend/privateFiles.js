@@ -2816,7 +2816,7 @@ async function copyMySlideshowLink(id, btn) {
     return;
   }
   try {
-    await writeSlideshowShareClipboard(album?.title || "Slideshow");
+    await writeSlideshowShareClipboard(album?.title || "Slideshow", url);
     fillSlideshowShareButton(btn, album?.title || "Slideshow", true);
     if (status) status.textContent = "";
   } catch {

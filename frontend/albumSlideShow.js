@@ -419,16 +419,20 @@ function writeSlideshowHash(target) {
   history.replaceState(history.state, '', url);
 }
 
-function setShareLabel(name) {
+function setShareLabel(name, target) {
   const label = document.getElementById('slideshowShareName');
   if (!label) return;
   if (!name) {
     label.hidden = true;
     label.textContent = '';
+    label.removeAttribute('href');
     return;
   }
   label.hidden = false;
   label.textContent = slideshowShareLabel(name);
+  const href = slideshowPageUrl(target, location.href);
+  if (href) label.setAttribute('href', href);
+  else label.removeAttribute('href');
 }
 
 function setShareTarget(target) {
@@ -440,7 +444,7 @@ function setShareTarget(target) {
     btn.hidden = !target;
     fillSlideshowShareButton(btn, target ? target.name : '');
   }
-  setShareLabel(target ? target.name : '');
+  setShareLabel(target ? target.name : '', target);
   if (status) status.textContent = '';
   if (fallback) {
     fallback.hidden = true;
@@ -526,7 +530,7 @@ async function copySlideshowLink() {
   const url = slideshowPageUrl(currentShareTarget, location.href);
   if (!url) return;
   try {
-    await writeSlideshowShareClipboard(currentShareTarget?.name);
+    await writeSlideshowShareClipboard(currentShareTarget?.name, url);
     fillSlideshowShareButton(btn, currentShareTarget?.name, true);
     if (status) status.textContent = '';
     if (fallback) {
