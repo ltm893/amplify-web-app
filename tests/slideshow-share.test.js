@@ -1,0 +1,57 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {
+  parseSlideshowHash,
+  slideshowPageHash,
+  slideshowPageUrl,
+  usersShareTarget,
+} from "../frontend/slideshowShare.js";
+
+test("a family slideshow link is the page address for that album", () => {
+  assert.equal(slideshowPageHash({ kind: "family", album: "camping2006" }), "#slideshows/camping2006");
+  assert.equal(slideshowPageHash({ kind: "family", album: "Lewis Clark" }), "#slideshows/Lewis%20Clark");
+  assert.equal(slideshowPageHash({ kind: "family", album: "" }), "#slideshows");
+  assert.equal(slideshowPageHash(null), "#slideshows");
+  assert.deepEqual(parseSlideshowHash("#slideshows/camping2006"), { kind: "family", album: "camping2006" });
+  assert.deepEqual(parseSlideshowHash("#slideshows/Lewis%20Clark"), { kind: "family", album: "Lewis Clark" });
+  assert.deepEqual(parseSlideshowHash("#slideshows"), { kind: "none" });
+  assert.deepEqual(parseSlideshowHash(""), { kind: "none" });
+  assert.equal(parseSlideshowHash("#demos/notes.pdf"), null);
+  assert.deepEqual(parseSlideshowHash("#slideshows/%"), { kind: "none" });
+});
+
+test("a user slideshow link names the owner and the slug", () => {
+  assert.equal(
+    slideshowPageHash({ kind: "users", owner: "abc-123", slug: "reunion" }),
+    "#slideshows/users/abc-123/reunion",
+  );
+  assert.deepEqual(parseSlideshowHash("#slideshows/users/abc-123/reunion"), {
+    kind: "users",
+    owner: "abc-123",
+    slug: "reunion",
+    id: "abc-123/reunion",
+  });
+  assert.deepEqual(parseSlideshowHash("#slideshows/users/abc-123"), { kind: "none" });
+  assert.deepEqual(usersShareTarget({ id: "abc-123/reunion", slug: "reunion", ownerId: "abc-123" }), {
+    kind: "users",
+    owner: "abc-123",
+    slug: "reunion",
+    id: "abc-123/reunion",
+  });
+  assert.equal(usersShareTarget({ id: "broken" }), null);
+});
+
+test("a slideshow URL is the absolute shareable link", () => {
+  assert.equal(
+    slideshowPageUrl({ kind: "family", album: "Bob" }, "https://dev.dliv.com/index.html#demos"),
+    "https://dev.dliv.com/index.html#slideshows/Bob",
+  );
+  assert.equal(
+    slideshowPageUrl(
+      { kind: "users", owner: "abc-123", slug: "reunion" },
+      "https://dev.dliv.com/",
+    ),
+    "https://dev.dliv.com/#slideshows/users/abc-123/reunion",
+  );
+  assert.equal(slideshowPageUrl({ kind: "family", album: "Bob" }, ""), "");
+});

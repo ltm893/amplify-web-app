@@ -1,8 +1,17 @@
 // albumSlideShow.js — reads API URL from dliv_outputs.json (dropbox-893 /albums API)
 
+import {
+  parseSlideshowHash,
+  slideshowPageHash,
+  slideshowPageUrl,
+} from './slideshowShare.js';
+
 let ALBUMS_URL = '';
 let PHOTOS_URL_BASE = '';
 let SHARED_ALBUMS_URL = '';
+let currentShareTarget = null;
+let applyingSlideshowHash = false;
+let slideshowsReady = false;
 
 function normalizeApiBase(url) {
   if (!url || typeof url !== 'string') return '';
@@ -240,6 +249,7 @@ const selectAlbumEventHandler = async (event) => {
     resetSlideElement();
     setCaption('');
     setControlsVisible(false);
+    setShareTarget(null);
     return;
   }
   headerMessage.innerHTML = loadingHtml(`Getting pics in ${albumName}`);
@@ -260,14 +270,17 @@ const selectAlbumEventHandler = async (event) => {
       headerMessage.innerText = 'No photos in this album';
       resetSlideElement();
       setControlsVisible(false);
+      setShareTarget(null);
       return;
     }
     startSlideshow(slides);
+    setShareTarget({ kind: 'family', album: albumName });
   } catch (e) {
     console.error(e);
     headerMessage.innerText =
       e.message || 'Could not load photos for this album';
     setControlsVisible(false);
+    setShareTarget(null);
   }
 };
 
@@ -333,6 +346,7 @@ const selectSharedAlbumEventHandler = async (event) => {
     resetSlideElement();
     setCaption('');
     setControlsVisible(false);
+    setShareTarget(null);
     return;
   }
   headerMessage.innerHTML = loadingHtml('Getting shared pics');
@@ -355,14 +369,17 @@ const selectSharedAlbumEventHandler = async (event) => {
       headerMessage.innerText = 'No photos in this slideshow';
       resetSlideElement();
       setControlsVisible(false);
+      setShareTarget(null);
       return;
     }
     startSlideshow(slides);
+    setShareTarget({ kind: 'users', owner, slug, id });
   } catch (e) {
     console.error(e);
     headerMessage.innerText =
       e.message || 'Could not load this shared slideshow';
     setControlsVisible(false);
+    setShareTarget(null);
   }
 };
 
@@ -379,6 +396,127 @@ function resetSharedSelect() {
 function setUsersPickerVisible(visible) {
   const col = document.getElementById('slideshow-picker-users');
   if (col) col.hidden = !visible;
+}
+
+function writeSlideshowHash(target) {
+  if (applyingSlideshowHash) return;
+  const next = slideshowPageHash(target);
+  if ((location.hash || '#slideshows') === next) return;
+  const url = new URL(location.href);
+  url.hash = next;
+  history.replaceState(history.state, '', url);
+}
+
+function setShareTarget(target) {
+  currentShareTarget = target;
+  const btn = document.getElementById('slideshowCopyLink');
+  const status = document.getElementById('slideshowCopyStatus');
+  const fallback = document.getElementById('slideshowCopyUrl');
+  if (btn) {
+    btn.hidden = !target;
+    btn.textContent = 'Copy link';
+  }
+  if (status) status.textContent = '';
+  if (fallback) {
+    fallback.hidden = true;
+    fallback.value = '';
+  }
+  writeSlideshowHash(target);
+}
+
+function familyAlbumListed(name) {
+  const select = document.getElementById('selectAlbum');
+  return [...(select?.options || [])].some((option) => option.value === name);
+}
+
+function ensureSharedAlbumOption(id, label) {
+  const select = document.getElementById('selectSharedAlbum');
+  if (!select || !id) return;
+  if (![...select.options].some((option) => option.value === id)) {
+    const option = document.createElement('option');
+    option.value = id;
+    option.textContent = label || 'Slideshow';
+    select.appendChild(option);
+  }
+  setUsersPickerVisible(true);
+}
+
+function stopSharedSlideshowView() {
+  const headerMessage = document.getElementById('headerMessage');
+  stopSlideshow();
+  resetFamilySelect();
+  resetSharedSelect();
+  if (headerMessage) headerMessage.innerText = '';
+  resetSlideElement();
+  setCaption('');
+  setControlsVisible(false);
+  currentShareTarget = null;
+  const btn = document.getElementById('slideshowCopyLink');
+  if (btn) {
+    btn.hidden = true;
+    btn.textContent = 'Copy link';
+  }
+}
+
+async function applySlideshowHash() {
+  if (!slideshowsReady) return;
+  const parsed = parseSlideshowHash(location.hash);
+  if (!parsed) return;
+  applyingSlideshowHash = true;
+  try {
+    if (parsed.kind === 'none') {
+      if (currentShareTarget) stopSharedSlideshowView();
+      return;
+    }
+    if (parsed.kind === 'family') {
+      if (currentShareTarget?.kind === 'family' && currentShareTarget.album === parsed.album) return;
+      const select = document.getElementById('selectAlbum');
+      if (!select || !familyAlbumListed(parsed.album)) {
+        stopSharedSlideshowView();
+        const headerMessage = document.getElementById('headerMessage');
+        if (headerMessage) headerMessage.innerText = 'That slideshow is not on this page.';
+        return;
+      }
+      select.value = parsed.album;
+      await selectAlbumEventHandler({ target: select });
+      return;
+    }
+    if (currentShareTarget?.kind === 'users' && currentShareTarget.id === parsed.id) return;
+    ensureSharedAlbumOption(parsed.id, 'Slideshow');
+    const select = document.getElementById('selectSharedAlbum');
+    if (!select) return;
+    select.value = parsed.id;
+    await selectSharedAlbumEventHandler({ target: select });
+  } finally {
+    applyingSlideshowHash = false;
+  }
+}
+
+async function copySlideshowLink() {
+  const btn = document.getElementById('slideshowCopyLink');
+  const status = document.getElementById('slideshowCopyStatus');
+  const fallback = document.getElementById('slideshowCopyUrl');
+  const url = slideshowPageUrl(currentShareTarget, location.href);
+  if (!url) return;
+  try {
+    if (!navigator.clipboard?.writeText) throw new Error('copy');
+    await navigator.clipboard.writeText(url);
+    if (btn) btn.textContent = 'Copied';
+    if (status) status.textContent = '';
+    if (fallback) {
+      fallback.hidden = true;
+      fallback.value = '';
+    }
+  } catch {
+    if (btn) btn.textContent = 'Copy link';
+    if (status) status.textContent = 'Copy this link.';
+    if (fallback) {
+      fallback.hidden = false;
+      fallback.value = url;
+      fallback.focus();
+      fallback.select();
+    }
+  }
 }
 
 function setCaption(text) {
@@ -462,17 +600,25 @@ const updatePlayPauseButton = () => {
 };
 
 document.addEventListener('DOMContentLoaded', async function () {
+  setControlsVisible(false);
+  resetSlideElement();
   try {
     await loadConfig();
     await loadAlbumSelector('selectAlbum');
     await loadSharedAlbumSelector();
+    slideshowsReady = true;
+    await applySlideshowHash();
   } catch (e) {
     console.error(e);
     const el = document.getElementById('headerMessage');
     if (el) el.innerText = e.message || String(e);
   }
-  setControlsVisible(false);
-  resetSlideElement();
+  window.addEventListener('hashchange', () => {
+    applySlideshowHash().catch((err) => console.error(err));
+  });
+  document.getElementById('slideshowCopyLink')?.addEventListener('click', () => {
+    copySlideshowLink().catch((err) => console.error(err));
+  });
 
   document.getElementById('playPauseBtn').addEventListener('click', () => {
     if (allPhotos.length === 0) return;

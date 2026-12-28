@@ -60,6 +60,7 @@ No real values ever committed to the repo.
 | `frontend/calendar.html` | Calendar page |
 | `frontend/auth.js` | Raw Cognito SRP — no Amplify SDK |
 | `frontend/albumSlideShow.js` | Slideshow |
+| `frontend/slideshowShare.js` | Shareable links for public slideshows |
 | `frontend/privateFiles.js` | Dropbox file browser |
 | `frontend/calendar.js` | Calendar CRUD |
 | `frontend/slideshow.css` | Shared styles |
@@ -100,6 +101,7 @@ amplify-web-app/
 │   ├── calendar.html
 │   ├── auth.js
 │   ├── albumSlideShow.js
+│   ├── slideshowShare.js
 │   ├── privateFiles.js
 │   ├── calendar.js
 │   ├── slideshow.css
