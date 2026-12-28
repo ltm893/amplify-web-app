@@ -1,9 +1,8 @@
 // albumSlideShow.js — reads API URL from dliv_outputs.json (dropbox-893 /albums API)
 
 import {
-  parseSlideshowHash,
+  parseSlideshowLocation,
   slideshowNavState,
-  slideshowPageHash,
   slideshowPageUrl,
   slideshowShareLabel,
   writeSlideshowShareClipboard,
@@ -410,13 +409,20 @@ function setUsersPickerVisible(visible) {
   if (col) col.hidden = !visible;
 }
 
-function writeSlideshowHash(target) {
+function writeSlideshowLocation(target) {
   if (applyingSlideshowHash) return;
-  const next = slideshowPageHash(target);
-  if ((location.hash || '#slideshows') === next) return;
+  if (target) {
+    const share = slideshowPageUrl(target, location.href);
+    if (share && location.href !== share) history.replaceState(history.state, '', share);
+    return;
+  }
   const url = new URL(location.href);
-  url.hash = next;
-  history.replaceState(history.state, '', url);
+  url.hash = '';
+  url.searchParams.delete('s');
+  url.searchParams.delete('u');
+  const next = `${url.pathname}${url.search}` || '/';
+  const current = `${location.pathname}${location.search}${location.hash}`;
+  if (current !== next) history.replaceState(history.state, '', next);
 }
 
 function setShareLabel(name, target) {
@@ -450,7 +456,7 @@ function setShareTarget(target) {
     fallback.hidden = true;
     fallback.value = '';
   }
-  writeSlideshowHash(target);
+  writeSlideshowLocation(target);
   fitSlide();
 }
 
@@ -491,7 +497,7 @@ function stopSharedSlideshowView() {
 
 async function applySlideshowHash() {
   if (!slideshowsReady) return;
-  const parsed = parseSlideshowHash(location.hash);
+  const parsed = parseSlideshowLocation(location.href);
   if (!parsed) return;
   applyingSlideshowHash = true;
   try {
@@ -500,26 +506,27 @@ async function applySlideshowHash() {
       return;
     }
     if (parsed.kind === 'family') {
-      if (currentShareTarget?.kind === 'family' && currentShareTarget.album === parsed.album) return;
-      const select = document.getElementById('selectAlbum');
-      if (!select || !familyAlbumListed(parsed.album)) {
-        stopSharedSlideshowView();
-        const headerMessage = document.getElementById('headerMessage');
-        if (headerMessage) headerMessage.innerText = 'That slideshow is not on this page.';
-        return;
+      if (!(currentShareTarget?.kind === 'family' && currentShareTarget.album === parsed.album)) {
+        const select = document.getElementById('selectAlbum');
+        if (!select || !familyAlbumListed(parsed.album)) {
+          stopSharedSlideshowView();
+          const headerMessage = document.getElementById('headerMessage');
+          if (headerMessage) headerMessage.innerText = 'That slideshow is not on this page.';
+          return;
+        }
+        select.value = parsed.album;
+        await selectAlbumEventHandler({ target: select });
       }
-      select.value = parsed.album;
-      await selectAlbumEventHandler({ target: select });
-      return;
+    } else if (!(currentShareTarget?.kind === 'users' && currentShareTarget.id === parsed.id)) {
+      ensureSharedAlbumOption(parsed.id, 'Slideshow');
+      const select = document.getElementById('selectSharedAlbum');
+      if (!select) return;
+      select.value = parsed.id;
+      await selectSharedAlbumEventHandler({ target: select });
     }
-    if (currentShareTarget?.kind === 'users' && currentShareTarget.id === parsed.id) return;
-    ensureSharedAlbumOption(parsed.id, 'Slideshow');
-    const select = document.getElementById('selectSharedAlbum');
-    if (!select) return;
-    select.value = parsed.id;
-    await selectSharedAlbumEventHandler({ target: select });
   } finally {
     applyingSlideshowHash = false;
+    if (currentShareTarget) writeSlideshowLocation(currentShareTarget);
   }
 }
 
@@ -676,6 +683,9 @@ document.addEventListener('DOMContentLoaded', async function () {
     if (el) el.innerText = e.message || String(e);
   }
   window.addEventListener('hashchange', () => {
+    applySlideshowHash().catch((err) => console.error(err));
+  });
+  window.addEventListener('popstate', () => {
     applySlideshowHash().catch((err) => console.error(err));
   });
   window.addEventListener('resize', fitSlide);

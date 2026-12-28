@@ -1,6 +1,7 @@
 // Shareable page links for public slideshows.
-// Family albums: #slideshows/<album>
-// User slideshows: #slideshows/users/<owner>/<slug>
+// Family albums: ?s=<album>
+// User slideshows: ?u=<owner>/<slug>
+// Older hash links still open: #slideshows/<album> and #slideshows/users/<owner>/<slug>
 
 function decodePart(value) {
   try {
@@ -10,12 +11,53 @@ function decodePart(value) {
   }
 }
 
-function escapeHtml(value) {
-  return String(value || "")
-    .replaceAll("&", "&amp;")
-    .replaceAll("<", "&lt;")
-    .replaceAll(">", "&gt;")
-    .replaceAll('"', "&quot;");
+function pageOrigin(pageHref) {
+  try {
+    return new URL(pageHref).origin;
+  } catch {
+    return "";
+  }
+}
+
+function uuidHex(owner) {
+  const hex = String(owner || "").trim().replaceAll("-", "");
+  return /^[0-9a-fA-F]{32}$/.test(hex) ? hex.toLowerCase() : "";
+}
+
+function bytesToBase64Url(bytes) {
+  let bin = "";
+  for (const byte of bytes) bin += String.fromCharCode(byte);
+  return btoa(bin).replaceAll("+", "-").replaceAll("/", "_").replaceAll("=", "");
+}
+
+function base64UrlToBytes(text) {
+  const padded = String(text || "").replaceAll("-", "+").replaceAll("_", "/") + "===".slice((String(text || "").length + 3) % 4);
+  const bin = atob(padded);
+  return Uint8Array.from(bin, (char) => char.charCodeAt(0));
+}
+
+export function compactSlideshowOwner(owner) {
+  const hex = uuidHex(owner);
+  if (!hex) return String(owner || "").trim();
+  const bytes = hex.match(/../g).map((pair) => Number.parseInt(pair, 16));
+  return bytesToBase64Url(bytes);
+}
+
+export function expandSlideshowOwner(owner) {
+  const raw = String(owner || "").trim();
+  if (uuidHex(raw)) {
+    const hex = uuidHex(raw);
+    return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
+  }
+  if (!/^[A-Za-z0-9_-]{22}$/.test(raw)) return raw;
+  try {
+    const bytes = base64UrlToBytes(raw);
+    if (bytes.length !== 16) return raw;
+    const hex = [...bytes].map((byte) => byte.toString(16).padStart(2, "0")).join("");
+    return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
+  } catch {
+    return raw;
+  }
 }
 
 export function slideshowPageHash(target) {
@@ -48,10 +90,38 @@ export function parseSlideshowHash(hash) {
   return { kind: "family", album };
 }
 
+export function parseSlideshowLocation(pageHref) {
+  let url;
+  try {
+    url = new URL(pageHref);
+  } catch {
+    return parseSlideshowHash(pageHref);
+  }
+  const family = String(url.searchParams.get("s") || "").trim();
+  if (family) return { kind: "family", album: family };
+  const users = String(url.searchParams.get("u") || "").trim();
+  if (users) {
+    const slash = users.indexOf("/");
+    const owner = expandSlideshowOwner(slash > 0 ? users.slice(0, slash) : "");
+    const slug = slash > 0 ? users.slice(slash + 1) : "";
+    if (!owner || !slug) return { kind: "none" };
+    return { kind: "users", owner, slug, id: `${owner}/${slug}` };
+  }
+  return parseSlideshowHash(url.hash);
+}
+
 export function slideshowPageUrl(target, pageHref) {
-  const base = String(pageHref || "").split("#")[0];
-  if (!base) return "";
-  return `${base}${slideshowPageHash(target)}`;
+  const origin = pageOrigin(pageHref);
+  if (!origin || !target || typeof target !== "object") return "";
+  if (target.kind === "users") {
+    const owner = compactSlideshowOwner(target.owner);
+    const slug = String(target.slug || "").trim();
+    if (!owner || !slug) return "";
+    return `${origin}/?u=${encodeURIComponent(owner)}/${encodeURIComponent(slug)}`;
+  }
+  const album = String(target.album || "").trim();
+  if (!album) return "";
+  return `${origin}/?s=${encodeURIComponent(album)}`;
 }
 
 export function slideshowShareLabel(name) {
@@ -59,58 +129,13 @@ export function slideshowShareLabel(name) {
   return `${title} "on Dliv.com"`;
 }
 
-export function slideshowShareClipboardText(name) {
-  return String(name || "").trim() || "Slideshow";
+export function slideshowShareClipboardText(_name, url) {
+  return String(url || "").trim();
 }
 
-export function slideshowShareClipboardHtml(name, url) {
-  const label = escapeHtml(slideshowShareClipboardText(name));
-  const href = escapeHtml(String(url || "").trim());
-  return href ? `<a href="${href}">${label}</a>` : label;
-}
-
-function copyNamedLinkFromPage(html) {
-  if (typeof document === "undefined") return false;
-  const host = document.createElement("div");
-  host.setAttribute("contenteditable", "true");
-  host.innerHTML = html;
-  host.style.position = "fixed";
-  host.style.left = "-9999px";
-  host.style.top = "0";
-  document.body.appendChild(host);
-  const selection = window.getSelection();
-  const range = document.createRange();
-  range.selectNodeContents(host);
-  selection.removeAllRanges();
-  selection.addRange(range);
-  let copied = false;
-  try {
-    copied = document.execCommand("copy");
-  } catch {
-    copied = false;
-  }
-  selection.removeAllRanges();
-  host.remove();
-  return copied;
-}
-
-export async function writeSlideshowShareClipboard(name, url) {
-  const text = slideshowShareClipboardText(name);
-  const html = slideshowShareClipboardHtml(name, url);
-  if (navigator.clipboard?.write && typeof ClipboardItem === "function") {
-    try {
-      await navigator.clipboard.write([
-        new ClipboardItem({
-          "text/html": new Blob([html], { type: "text/html" }),
-          "text/plain": new Blob([text], { type: "text/plain" }),
-        }),
-      ]);
-      return;
-    } catch {
-      // Keep the visible copy as the slideshow name.
-    }
-  }
-  if (copyNamedLinkFromPage(html)) return;
+export async function writeSlideshowShareClipboard(_name, url) {
+  const text = slideshowShareClipboardText(_name, url);
+  if (!text) throw new Error("copy");
   if (!navigator.clipboard?.writeText) throw new Error("copy");
   await navigator.clipboard.writeText(text);
 }
