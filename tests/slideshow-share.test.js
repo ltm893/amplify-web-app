@@ -6,6 +6,8 @@ import {
   slideshowPageHash,
   slideshowPageUrl,
   slideshowShareLabel,
+  SLIDESHOW_COPIED_ACTION,
+  SLIDESHOW_SHARE_ACTION,
   usersShareTarget,
 } from "../frontend/slideshowShare.js";
 
@@ -62,6 +64,11 @@ test("the share label is the slideshow name plus on Dliv.com", () => {
   assert.equal(slideshowShareLabel("camping2006"), "camping2006 on Dliv.com");
   assert.equal(slideshowShareLabel("  Reunion  "), "Reunion on Dliv.com");
   assert.equal(slideshowShareLabel(""), "Slideshow on Dliv.com");
+});
+
+test("the share button says share link, then Copied link to clipboard", () => {
+  assert.equal(SLIDESHOW_SHARE_ACTION, "share link");
+  assert.equal(SLIDESHOW_COPIED_ACTION, "Copied link to clipboard");
 });
 
 test("previous is off on the first photo and next is off on the last", () => {

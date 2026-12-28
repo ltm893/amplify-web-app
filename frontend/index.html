@@ -772,7 +772,7 @@
     <!-- Slideshows panel -->
     <div id="panel-slideshows" class="panel active">
       <div class="pdfsearch-card" id="slideshow-picker-card">
-        <h4 class="pdfsearch-card-title slideshow-picker-title">Slideshows</h4>
+        <h4 class="slideshow-picker-title">Slideshows</h4>
         <div class="slideshow-picker-row">
           <div class="slideshow-picker-col">
             <label class="slideshow-picker-label" for="selectAlbum">Family</label>
@@ -784,15 +784,15 @@
             <select id="selectSharedAlbum" class="pdfsearch-select" aria-label="User slideshows"></select>
             <p id="sharedAlbumStatus" class="slideshow-card-status"></p>
           </div>
+          <div class="slideshow-share-row">
+            <button type="button" id="slideshowCopyLink" hidden aria-label="share link Slideshow on Dliv.com">
+              <span class="slideshow-share-action">share link</span>
+              <span class="slideshow-share-name">Slideshow on Dliv.com</span>
+            </button>
+          </div>
         </div>
-        <div class="slideshow-share-row">
-          <button type="button" id="slideshowCopyLink" hidden aria-label="Share Slideshow on Dliv.com">
-            <span class="slideshow-share-action">Share</span>
-            <span class="slideshow-share-name">Slideshow on Dliv.com</span>
-          </button>
-          <p id="slideshowCopyStatus" class="slideshow-card-status" role="status"></p>
-          <input id="slideshowCopyUrl" class="slideshow-copy-url" type="text" readonly hidden aria-label="Slideshow link" />
-        </div>
+        <p id="slideshowCopyStatus" class="slideshow-card-status" role="status"></p>
+        <input id="slideshowCopyUrl" class="slideshow-copy-url" type="text" readonly hidden aria-label="Slideshow link" />
       </div>
       <div id="headerMessage"></div>
       <div id="slideshow-container">

@@ -51,18 +51,29 @@ export function slideshowShareLabel(name) {
   return `${title} on Dliv.com`;
 }
 
-export function fillSlideshowShareButton(button, name) {
+export const SLIDESHOW_SHARE_ACTION = "share link";
+export const SLIDESHOW_COPIED_ACTION = "Copied link to clipboard";
+
+export function fillSlideshowShareButton(button, name, copied = false) {
   if (!button) return;
-  const label = slideshowShareLabel(name);
   const doc = button.ownerDocument;
+  if (copied) {
+    const action = doc.createElement("span");
+    action.className = "slideshow-share-action";
+    action.textContent = SLIDESHOW_COPIED_ACTION;
+    button.replaceChildren(action);
+    button.setAttribute("aria-label", SLIDESHOW_COPIED_ACTION);
+    return;
+  }
+  const label = slideshowShareLabel(name);
   const action = doc.createElement("span");
   action.className = "slideshow-share-action";
-  action.textContent = "Share";
+  action.textContent = SLIDESHOW_SHARE_ACTION;
   const title = doc.createElement("span");
   title.className = "slideshow-share-name";
   title.textContent = label;
   button.replaceChildren(action, title);
-  button.setAttribute("aria-label", `Share ${label}`);
+  button.setAttribute("aria-label", `${SLIDESHOW_SHARE_ACTION} ${label}`);
 }
 
 export function slideshowNavState(index, count) {

@@ -159,6 +159,8 @@ function resetSlideElement() {
   slideLoadTicket++;
   el.hidden = true;
   el.removeAttribute('src');
+  el.style.width = '';
+  el.style.height = '';
   delete el.dataset.slideTicket;
   setCaption('');
 }
@@ -509,7 +511,7 @@ async function copySlideshowLink() {
   try {
     if (!navigator.clipboard?.writeText) throw new Error('copy');
     await navigator.clipboard.writeText(url);
-    if (btn) btn.textContent = 'Copied';
+    fillSlideshowShareButton(btn, currentShareTarget?.name, true);
     if (status) status.textContent = '';
     if (fallback) {
       fallback.hidden = true;
@@ -585,6 +587,7 @@ const showPhoto = (index) => {
     if (el.dataset.slideTicket !== ticket) return;
     el.hidden = false;
     slideHasShownOnce = true;
+    fitSlide();
   };
 
   if (!slideHasShownOnce) el.hidden = true;
@@ -599,11 +602,29 @@ const stopSlideshow = () => {
   updatePlayPauseButton();
 };
 
+const fitSlide = () => {
+  const el = document.getElementById('slide');
+  const box = document.getElementById('slideshow');
+  if (!el || el.hidden || !el.naturalWidth || !el.naturalHeight) return;
+  const controls = document.getElementById('controls');
+  const caption = document.getElementById('slideCaption');
+  const maxW = box?.clientWidth || window.innerWidth;
+  const top = el.getBoundingClientRect().top;
+  const below = (caption && caption.textContent ? caption.offsetHeight + 8 : 0)
+    + (controls ? controls.offsetHeight : 0)
+    + 12;
+  const maxH = Math.max(160, window.innerHeight - top - below);
+  const scale = Math.min(maxW / el.naturalWidth, maxH / el.naturalHeight);
+  el.style.width = `${Math.round(el.naturalWidth * scale)}px`;
+  el.style.height = `${Math.round(el.naturalHeight * scale)}px`;
+};
+
 const setControlsVisible = (visible) => {
   const controls = document.getElementById('controls');
   if (!controls) return;
   controls.classList.toggle('is-visible', visible);
   controls.setAttribute('aria-hidden', visible ? 'false' : 'true');
+  fitSlide();
 };
 
 const updatePlayPauseButton = () => {
@@ -637,6 +658,7 @@ document.addEventListener('DOMContentLoaded', async function () {
   window.addEventListener('hashchange', () => {
     applySlideshowHash().catch((err) => console.error(err));
   });
+  window.addEventListener('resize', fitSlide);
   document.getElementById('slideshowCopyLink')?.addEventListener('click', () => {
     copySlideshowLink().catch((err) => console.error(err));
   });
