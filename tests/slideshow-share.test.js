@@ -70,6 +70,7 @@ test("the share label is the slideshow name plus \"on Dliv.com\"", () => {
 
 test("the copied share text is the slideshow name and not the URL", () => {
   assert.equal(slideshowShareClipboardText("camping2006"), "camping2006 \"on Dliv.com\"");
+  assert.equal(slideshowShareClipboardText("camping2006").includes("http"), false);
   assert.equal(
     slideshowShareClipboardHtml("camping2006", "https://dev.dliv.com/#slideshows/camping2006"),
     "<a href=\"https://dev.dliv.com/#slideshows/camping2006\">camping2006 &quot;on Dliv.com&quot;</a>",

@@ -69,24 +69,50 @@ export function slideshowShareClipboardHtml(name, url) {
   return href ? `<a href="${href}">${label}</a>` : label;
 }
 
+function copyNamedLinkFromPage(html) {
+  if (typeof document === "undefined") return false;
+  const host = document.createElement("div");
+  host.setAttribute("contenteditable", "true");
+  host.innerHTML = html;
+  host.style.position = "fixed";
+  host.style.left = "-9999px";
+  host.style.top = "0";
+  document.body.appendChild(host);
+  const selection = window.getSelection();
+  const range = document.createRange();
+  range.selectNodeContents(host);
+  selection.removeAllRanges();
+  selection.addRange(range);
+  let copied = false;
+  try {
+    copied = document.execCommand("copy");
+  } catch {
+    copied = false;
+  }
+  selection.removeAllRanges();
+  host.remove();
+  return copied;
+}
+
 export async function writeSlideshowShareClipboard(name, url) {
   const label = slideshowShareClipboardText(name);
-  const link = String(url || "").trim();
-  if (link && navigator.clipboard?.write && typeof ClipboardItem === "function") {
+  const html = slideshowShareClipboardHtml(name, url);
+  if (navigator.clipboard?.write && typeof ClipboardItem === "function") {
     try {
       await navigator.clipboard.write([
         new ClipboardItem({
-          "text/html": new Blob([slideshowShareClipboardHtml(name, link)], { type: "text/html" }),
+          "text/html": new Blob([html], { type: "text/html" }),
           "text/plain": new Blob([label], { type: "text/plain" }),
         }),
       ]);
       return;
     } catch {
-      // Fall through to a plain copy of the working link.
+      // Keep going and copy the name without showing the URL.
     }
   }
+  if (copyNamedLinkFromPage(html)) return;
   if (!navigator.clipboard?.writeText) throw new Error("copy");
-  await navigator.clipboard.writeText(link || label);
+  await navigator.clipboard.writeText(label);
 }
 
 export const SLIDESHOW_SHARE_ACTION = "Share";

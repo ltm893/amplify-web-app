@@ -537,10 +537,8 @@ async function copySlideshowLink() {
     fillSlideshowShareButton(btn, currentShareTarget?.name);
     if (status) status.textContent = slideshowShareLabel(currentShareTarget?.name);
     if (fallback) {
-      fallback.hidden = false;
-      fallback.value = url;
-      fallback.focus();
-      fallback.select();
+      fallback.hidden = true;
+      fallback.value = '';
     }
   }
 }
