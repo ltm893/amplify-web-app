@@ -2,8 +2,13 @@
 <html>
 <head>
   <meta charset="utf-8">
-  <title></title>
+  <title>DLIV</title>
   <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <meta name="description" content="Family and Friends slideshows on DLIV." />
+  <meta property="og:title" content="DLIV" />
+  <meta property="og:description" content="Family and Friends slideshows on DLIV." />
+  <meta property="og:site_name" content="DLIV" />
+  <meta property="og:type" content="website" />
   <link rel="stylesheet" href="slideshow.css" />
   <script type="module" src="./albumSlideShow.js"></script>
   <style>
@@ -49,10 +54,13 @@
       background: transparent !important; color: var(--accent) !important; text-decoration: underline;
     }
     .private-slideshow-album-meta { color: var(--text-muted); font-size: 0.78rem; font-weight: 400; }
+    #private-browser .private-slideshow-album-row .folder-action-btn[data-copy-album] {
+      white-space: nowrap;
+    }
     .private-slideshow-photos { list-style: none; padding: 0.4rem 0 0; margin: 0; }
     .private-slideshow-photos li {
       display: flex; align-items: center; gap: 0.6rem; padding: 0.45rem 0;
-      border-top: 1px solid var(--surface-muted);
+      border-top: 1px solid var(--surface-muted); flex-wrap: wrap;
     }
     .private-slideshow-photos img {
       width: 44px; height: 44px; object-fit: cover; border-radius: var(--radius-sm); background: var(--border); flex-shrink: 0;
@@ -65,6 +73,10 @@
     .private-slideshow-photo-copy span {
       display: block; font-size: 0.75rem; color: var(--text-muted); overflow: hidden;
       text-overflow: ellipsis; white-space: nowrap;
+    }
+    #private-browser .private-slideshow-photos .folder-action-btn.is-share-photo,
+    #private-browser .private-slideshow-photos .folder-action-btn.is-share-photo:hover {
+      color: var(--text-muted); background: transparent; border-color: var(--border-strong); cursor: default;
     }
     #private-file-list { list-style: none; padding: 0; margin-top: 0.65rem; }
     #private-file-list li { padding: 0.5rem 0; border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 0.45rem; flex-wrap: nowrap; }
@@ -765,7 +777,7 @@
     <!-- Slideshows panel -->
     <div id="panel-slideshows" class="panel active">
       <div class="pdfsearch-card" id="slideshow-picker-card">
-        <h4 class="pdfsearch-card-title slideshow-picker-title">Slideshows</h4>
+        <h4 class="slideshow-picker-title">Slideshows</h4>
         <div class="slideshow-picker-row">
           <div class="slideshow-picker-col">
             <label class="slideshow-picker-label" for="selectAlbum">Family</label>
@@ -778,11 +790,6 @@
             <p id="sharedAlbumStatus" class="slideshow-card-status"></p>
           </div>
         </div>
-        <div class="slideshow-share-row">
-          <button type="button" id="slideshowCopyLink" hidden>Copy link</button>
-          <p id="slideshowCopyStatus" class="slideshow-card-status" role="status"></p>
-          <input id="slideshowCopyUrl" class="slideshow-copy-url" type="text" readonly hidden aria-label="Slideshow link" />
-        </div>
       </div>
       <div id="headerMessage"></div>
       <div id="slideshow-container">
@@ -790,11 +797,16 @@
           <img id="slide" alt="" decoding="async" hidden />
         </div>
         <p id="slideCaption"></p>
-        <div id="controls">
-          <button id="prevBtn" title="Previous">⏮</button>
-          <button id="playPauseBtn" title="Pause">⏸</button>
-          <button id="nextBtn" title="Next">⏭</button>
+        <div id="controls" aria-hidden="true">
+          <button id="prevBtn" title="Previous" disabled>⏮</button>
+          <button id="playPauseBtn" title="Play">▶</button>
+          <button id="nextBtn" title="Next" disabled>⏭</button>
         </div>
+        <div class="slideshow-share-row">
+          <button type="button" id="slideshowCopyLink" hidden aria-label="Share">Share</button>
+        </div>
+        <p id="slideshowCopyStatus" class="slideshow-card-status" role="status"></p>
+        <input id="slideshowCopyUrl" class="slideshow-copy-url" type="text" readonly hidden aria-label="Slideshow link" />
       </div>
     </div>
 

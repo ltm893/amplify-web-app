@@ -1,9 +1,11 @@
 // albumSlideShow.js — reads API URL from dliv_outputs.json (dropbox-893 /albums API)
 
 import {
-  parseSlideshowHash,
-  slideshowPageHash,
+  parseSlideshowLocation,
+  slideshowNavState,
   slideshowPageUrl,
+  writeSlideshowShareClipboard,
+  fillSlideshowShareButton,
 } from './slideshowShare.js';
 
 let ALBUMS_URL = '';
@@ -157,6 +159,8 @@ function resetSlideElement() {
   slideLoadTicket++;
   el.hidden = true;
   el.removeAttribute('src');
+  el.style.width = '';
+  el.style.height = '';
   delete el.dataset.slideTicket;
   setCaption('');
 }
@@ -274,7 +278,11 @@ const selectAlbumEventHandler = async (event) => {
       return;
     }
     startSlideshow(slides);
-    setShareTarget({ kind: 'family', album: albumName });
+    setShareTarget({
+      kind: 'family',
+      album: albumName,
+      name: albumName === 'root' ? 'Photos (root)' : albumName,
+    });
   } catch (e) {
     console.error(e);
     headerMessage.innerText =
@@ -373,7 +381,9 @@ const selectSharedAlbumEventHandler = async (event) => {
       return;
     }
     startSlideshow(slides);
-    setShareTarget({ kind: 'users', owner, slug, id });
+    const selected = event.target.selectedOptions?.[0];
+    const title = String(selected?.textContent || 'Slideshow').split(' · ')[0].trim() || 'Slideshow';
+    setShareTarget({ kind: 'users', owner, slug, id, name: title });
   } catch (e) {
     console.error(e);
     headerMessage.innerText =
@@ -398,13 +408,21 @@ function setUsersPickerVisible(visible) {
   if (col) col.hidden = !visible;
 }
 
-function writeSlideshowHash(target) {
+function writeSlideshowLocation(target) {
   if (applyingSlideshowHash) return;
-  const next = slideshowPageHash(target);
-  if ((location.hash || '#slideshows') === next) return;
+  if (target) {
+    const share = slideshowPageUrl(target, location.href);
+    if (share && location.href !== share) history.replaceState(history.state, '', share);
+    return;
+  }
   const url = new URL(location.href);
-  url.hash = next;
-  history.replaceState(history.state, '', url);
+  url.hash = '';
+  url.searchParams.delete('s');
+  url.searchParams.delete('u');
+  if (url.pathname.startsWith('/s/') || url.pathname.startsWith('/u/')) url.pathname = '/';
+  const next = `${url.pathname}${url.search}` || '/';
+  const current = `${location.pathname}${location.search}${location.hash}`;
+  if (current !== next) history.replaceState(history.state, '', next);
 }
 
 function setShareTarget(target) {
@@ -414,14 +432,15 @@ function setShareTarget(target) {
   const fallback = document.getElementById('slideshowCopyUrl');
   if (btn) {
     btn.hidden = !target;
-    btn.textContent = 'Copy link';
+    fillSlideshowShareButton(btn, target ? target.name : '');
   }
   if (status) status.textContent = '';
   if (fallback) {
     fallback.hidden = true;
     fallback.value = '';
   }
-  writeSlideshowHash(target);
+  writeSlideshowLocation(target);
+  fitSlide();
 }
 
 function familyAlbumListed(name) {
@@ -454,13 +473,13 @@ function stopSharedSlideshowView() {
   const btn = document.getElementById('slideshowCopyLink');
   if (btn) {
     btn.hidden = true;
-    btn.textContent = 'Copy link';
+    fillSlideshowShareButton(btn, '');
   }
 }
 
 async function applySlideshowHash() {
   if (!slideshowsReady) return;
-  const parsed = parseSlideshowHash(location.hash);
+  const parsed = parseSlideshowLocation(location.href);
   if (!parsed) return;
   applyingSlideshowHash = true;
   try {
@@ -469,26 +488,27 @@ async function applySlideshowHash() {
       return;
     }
     if (parsed.kind === 'family') {
-      if (currentShareTarget?.kind === 'family' && currentShareTarget.album === parsed.album) return;
-      const select = document.getElementById('selectAlbum');
-      if (!select || !familyAlbumListed(parsed.album)) {
-        stopSharedSlideshowView();
-        const headerMessage = document.getElementById('headerMessage');
-        if (headerMessage) headerMessage.innerText = 'That slideshow is not on this page.';
-        return;
+      if (!(currentShareTarget?.kind === 'family' && currentShareTarget.album === parsed.album)) {
+        const select = document.getElementById('selectAlbum');
+        if (!select || !familyAlbumListed(parsed.album)) {
+          stopSharedSlideshowView();
+          const headerMessage = document.getElementById('headerMessage');
+          if (headerMessage) headerMessage.innerText = 'That slideshow is not on this page.';
+          return;
+        }
+        select.value = parsed.album;
+        await selectAlbumEventHandler({ target: select });
       }
-      select.value = parsed.album;
-      await selectAlbumEventHandler({ target: select });
-      return;
+    } else if (!(currentShareTarget?.kind === 'users' && currentShareTarget.id === parsed.id)) {
+      ensureSharedAlbumOption(parsed.id, 'Slideshow');
+      const select = document.getElementById('selectSharedAlbum');
+      if (!select) return;
+      select.value = parsed.id;
+      await selectSharedAlbumEventHandler({ target: select });
     }
-    if (currentShareTarget?.kind === 'users' && currentShareTarget.id === parsed.id) return;
-    ensureSharedAlbumOption(parsed.id, 'Slideshow');
-    const select = document.getElementById('selectSharedAlbum');
-    if (!select) return;
-    select.value = parsed.id;
-    await selectSharedAlbumEventHandler({ target: select });
   } finally {
     applyingSlideshowHash = false;
+    if (currentShareTarget) writeSlideshowLocation(currentShareTarget);
   }
 }
 
@@ -499,22 +519,19 @@ async function copySlideshowLink() {
   const url = slideshowPageUrl(currentShareTarget, location.href);
   if (!url) return;
   try {
-    if (!navigator.clipboard?.writeText) throw new Error('copy');
-    await navigator.clipboard.writeText(url);
-    if (btn) btn.textContent = 'Copied';
+    await writeSlideshowShareClipboard(currentShareTarget?.name, url);
+    fillSlideshowShareButton(btn, currentShareTarget?.name, true);
     if (status) status.textContent = '';
     if (fallback) {
       fallback.hidden = true;
       fallback.value = '';
     }
   } catch {
-    if (btn) btn.textContent = 'Copy link';
-    if (status) status.textContent = 'Copy this link.';
+    fillSlideshowShareButton(btn, currentShareTarget?.name);
+    if (status) status.textContent = '';
     if (fallback) {
-      fallback.hidden = false;
-      fallback.value = url;
-      fallback.focus();
-      fallback.select();
+      fallback.hidden = true;
+      fallback.value = '';
     }
   }
 }
@@ -527,13 +544,13 @@ function setCaption(text) {
 const startSlideshow = (slides) => {
   allPhotos = slides;
   currentIndex = 0;
-  isPlaying = true;
+  isPlaying = false;
   showPhoto(currentIndex);
   const headerMessage = document.getElementById('headerMessage');
   headerMessage.innerText = '';
   setControlsVisible(true);
   updatePlayPauseButton();
-  scheduleNextSlide();
+  updateNavButtons();
 };
 
 const scheduleNextSlide = () => {
@@ -545,6 +562,7 @@ const scheduleNextSlide = () => {
         showPhoto(currentIndex);
       } else {
         stopSlideshow();
+        updateNavButtons();
       }
     }, SLIDE_INTERVAL_MS);
   }
@@ -576,11 +594,13 @@ const showPhoto = (index) => {
     if (el.dataset.slideTicket !== ticket) return;
     el.hidden = false;
     slideHasShownOnce = true;
+    fitSlide();
   };
 
   if (!slideHasShownOnce) el.hidden = true;
   el.alt = caption || (typeof slide === 'object' ? slide.filename : '') || '';
   el.src = url;
+  updateNavButtons();
 };
 
 const stopSlideshow = () => {
@@ -589,14 +609,45 @@ const stopSlideshow = () => {
   updatePlayPauseButton();
 };
 
+const fitSlide = () => {
+  const el = document.getElementById('slide');
+  const box = document.getElementById('slideshow');
+  if (!el || el.hidden || !el.naturalWidth || !el.naturalHeight) return;
+  const controls = document.getElementById('controls');
+  const caption = document.getElementById('slideCaption');
+  const share = document.querySelector('.slideshow-share-row');
+  const maxW = box?.clientWidth || window.innerWidth;
+  const top = el.getBoundingClientRect().top;
+  const below = (caption && caption.textContent ? caption.offsetHeight + 8 : 0)
+    + (controls ? controls.offsetHeight : 0)
+    + (share && share.offsetHeight ? share.offsetHeight + 8 : 0)
+    + 12;
+  const maxH = Math.max(160, window.innerHeight - top - below);
+  const scale = Math.min(maxW / el.naturalWidth, maxH / el.naturalHeight);
+  el.style.width = `${Math.round(el.naturalWidth * scale)}px`;
+  el.style.height = `${Math.round(el.naturalHeight * scale)}px`;
+};
+
 const setControlsVisible = (visible) => {
-  document.getElementById('controls').style.display = visible ? 'flex' : 'none';
+  const controls = document.getElementById('controls');
+  if (!controls) return;
+  controls.classList.toggle('is-visible', visible);
+  controls.setAttribute('aria-hidden', visible ? 'false' : 'true');
+  fitSlide();
 };
 
 const updatePlayPauseButton = () => {
   const btn = document.getElementById('playPauseBtn');
   btn.textContent = isPlaying ? '⏸' : '▶';
   btn.title = isPlaying ? 'Pause' : 'Play';
+};
+
+const updateNavButtons = () => {
+  const state = slideshowNavState(currentIndex, allPhotos.length);
+  const prev = document.getElementById('prevBtn');
+  const next = document.getElementById('nextBtn');
+  if (prev) prev.disabled = state.prevDisabled;
+  if (next) next.disabled = state.nextDisabled;
 };
 
 document.addEventListener('DOMContentLoaded', async function () {
@@ -616,12 +667,20 @@ document.addEventListener('DOMContentLoaded', async function () {
   window.addEventListener('hashchange', () => {
     applySlideshowHash().catch((err) => console.error(err));
   });
+  window.addEventListener('popstate', () => {
+    applySlideshowHash().catch((err) => console.error(err));
+  });
+  window.addEventListener('resize', fitSlide);
   document.getElementById('slideshowCopyLink')?.addEventListener('click', () => {
     copySlideshowLink().catch((err) => console.error(err));
   });
 
   document.getElementById('playPauseBtn').addEventListener('click', () => {
     if (allPhotos.length === 0) return;
+    if (!isPlaying && currentIndex >= allPhotos.length - 1) {
+      currentIndex = 0;
+      showPhoto(currentIndex);
+    }
     isPlaying = !isPlaying;
     updatePlayPauseButton();
     if (isPlaying) scheduleNextSlide();
@@ -629,22 +688,18 @@ document.addEventListener('DOMContentLoaded', async function () {
   });
 
   document.getElementById('prevBtn').addEventListener('click', () => {
-    if (allPhotos.length === 0) return;
+    if (allPhotos.length === 0 || currentIndex <= 0) return;
     clearInterval(intervalId);
-    if (currentIndex > 0) {
-      currentIndex--;
-      showPhoto(currentIndex);
-    }
+    currentIndex--;
+    showPhoto(currentIndex);
     if (isPlaying) scheduleNextSlide();
   });
 
   document.getElementById('nextBtn').addEventListener('click', () => {
-    if (allPhotos.length === 0) return;
+    if (allPhotos.length === 0 || currentIndex >= allPhotos.length - 1) return;
     clearInterval(intervalId);
-    if (currentIndex < allPhotos.length - 1) {
-      currentIndex++;
-      showPhoto(currentIndex);
-    }
+    currentIndex++;
+    showPhoto(currentIndex);
     if (isPlaying) scheduleNextSlide();
   });
 });

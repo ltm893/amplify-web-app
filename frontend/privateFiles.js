@@ -53,7 +53,7 @@ import {
 import { latestJobsByName } from "./videoJobs.js";
 import { clipRequest, clipTimesFromMarks, combineRequest, formatMediaTimestamp, isMineMp4Key, suggestEditName } from "./videoEdit.js";
 import { formatFileSize, formatMediaLength, isPlayableAudioKey, isPlayableVideoKey, keepAppTabTitle, skipMediaTime, VIDEO_NUDGE_SECONDS, VIDEO_SKIP_SECONDS } from "./mediaPlay.js";
-import { slideshowPageUrl, usersShareTarget } from "./slideshowShare.js";
+import { fillSlideshowShareButton, slideshowPageUrl, slideshowSharePhotoFilename, usersShareTarget, writeSlideshowShareClipboard } from "./slideshowShare.js";
 
 let currentPrefix = "";
 let currentUserId = null;
@@ -2790,7 +2790,7 @@ function renderMySlideshows() {
         <button type="button" class="private-slideshow-album-toggle" data-toggle="${encodeURIComponent(id)}">
           ${escapeHtml(title)} <span class="private-slideshow-album-meta">· ${count} photo${count === 1 ? "" : "s"}</span>
         </button>
-        <button type="button" class="folder-action-btn" data-copy-album="${encodeURIComponent(id)}">Copy link</button>
+        <button type="button" class="folder-action-btn" data-copy-album="${encodeURIComponent(id)}" aria-label="Share">Share</button>
         <button type="button" class="folder-action-btn" data-remove-album="${encodeURIComponent(id)}">Remove slideshow</button>
       </div>
       <ul class="private-slideshow-photos" ${open ? "" : "hidden"} data-photos="${encodeURIComponent(id)}"></ul>
@@ -2816,12 +2816,11 @@ async function copyMySlideshowLink(id, btn) {
     return;
   }
   try {
-    if (!navigator.clipboard?.writeText) throw new Error("copy");
-    await navigator.clipboard.writeText(url);
-    if (btn) btn.textContent = "Copied";
+    await writeSlideshowShareClipboard(album?.title || "Slideshow", url);
+    fillSlideshowShareButton(btn, album?.title || "Slideshow", true);
     if (status) status.textContent = "";
   } catch {
-    if (status) status.textContent = url;
+    if (status) status.textContent = "";
   }
 }
 
@@ -2845,23 +2844,37 @@ async function loadMySlideshowPhotos(id) {
     const data = await res.json().catch(() => ({}));
     if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
     const photos = Array.isArray(data.photos) ? data.photos : [];
+    const coverPhoto = data.album?.coverPhoto || album.coverPhoto || "";
+    if (data.album) {
+      mySlideshows = mySlideshows.map((item) => (
+        item.id === album.id ? { ...item, ...data.album, photoCount: photos.length } : item
+      ));
+    }
     if (!photos.length) {
       photosEl.innerHTML = `<li class="private-add-slideshow-empty">No photos in this slideshow.</li>`;
       return;
     }
+    const sharePhoto = slideshowSharePhotoFilename(photos, coverPhoto);
     photosEl.innerHTML = photos.map((photo) => {
       const filename = photo.filename || "";
       const caption = photo.caption || "";
       const url = photo.url || "";
+      const isSharePhoto = filename === sharePhoto;
       return `<li>
         <img src="${escapeHtml(url)}" alt="" />
         <div class="private-slideshow-photo-copy">
           <strong>${escapeHtml(filename)}</strong>
           <span>${escapeHtml(caption)}</span>
         </div>
+        <button type="button" class="folder-action-btn rename${isSharePhoto ? " is-share-photo" : ""}" data-cover-photo="${encodeURIComponent(filename)}" ${isSharePhoto ? "disabled" : ""}>${isSharePhoto ? "Used when shared" : "Use when shared"}</button>
         <button type="button" class="folder-action-btn" data-remove-photo="${encodeURIComponent(filename)}">Remove</button>
       </li>`;
     }).join("");
+    photosEl.querySelectorAll("[data-cover-photo]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        setMySlideshowSharePhoto(album, decodeURIComponent(btn.dataset.coverPhoto || ""));
+      });
+    });
     photosEl.querySelectorAll("[data-remove-photo]").forEach((btn) => {
       btn.addEventListener("click", () => {
         removePhotoFromMySlideshow(album, decodeURIComponent(btn.dataset.removePhoto || ""));
@@ -2892,6 +2905,31 @@ async function removeMySlideshow(id) {
   }
 }
 
+async function setMySlideshowSharePhoto(album, filename) {
+  if (!album || !filename) return;
+  const status = document.getElementById("private-slideshows-status");
+  try {
+    const apiUrl = await getDropboxApiUrl();
+    const path = sharedAlbumApiPath(album);
+    const res = await authFetch(`${apiUrl}${path}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ coverPhoto: filename }),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+    mySlideshows = mySlideshows.map((item) => (
+      item.id === album.id ? { ...item, ...(data.album || {}), coverPhoto: data.album?.coverPhoto || filename } : item
+    ));
+    if (status) status.textContent = "";
+    if (expandedSlideshowId === album.id) await loadMySlideshowPhotos(album.id);
+  } catch (err) {
+    if (isAuthError(err)) { handleSessionExpired(); return; }
+    if (status) status.textContent = err.message;
+    else alert("Could not set the share photo: " + err.message);
+  }
+}
+
 async function removePhotoFromMySlideshow(album, filename) {
   if (!album || !filename) return;
   const title = album.title || "slideshow";
@@ -2904,7 +2942,9 @@ async function removePhotoFromMySlideshow(album, filename) {
     if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
     const nextCount = Number(data.album?.photoCount);
     mySlideshows = mySlideshows.map((item) => (
-      item.id === album.id && Number.isFinite(nextCount) ? { ...item, photoCount: nextCount } : item
+      item.id === album.id && Number.isFinite(nextCount)
+        ? { ...item, ...(data.album || {}), photoCount: nextCount }
+        : item
     ));
     renderMySlideshows();
     if (expandedSlideshowId === album.id) await loadMySlideshowPhotos(album.id);

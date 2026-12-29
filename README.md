@@ -8,7 +8,7 @@ No Amplify SDK. `auth.js` uses raw Cognito SRP. Tokens live in `localStorage` an
 
 ## Features
 
-- **Slideshows** — public albums from `aws-cdk-dropbox` (`GET /albums`). A link opens one album, and **Copy link** copies that address. User slideshows use the same kind of link.
+- **Slideshows** — public albums from `aws-cdk-dropbox` (`GET /albums`). A short link opens one album. **Share** copies that short link, then reads **Link copied to Clipboard**. Messages shows the slideshow name and share photo. A user slideshow uses the photo chosen in **Edit My Slideshow** with **Use when shared**, or the first photo when none is chosen. The player opens on the first photo with the controls faded in, and previous or next stays off at the ends. User slideshows use the same kind of link.
 - **Dropbox** — private files (Cognito JWT). All DLIV Users has no Add. A video there can be renamed or moved to another folder under Videos. From Mine, **Move** places a file or folder somewhere else in that account, and **Share on DLIV** copies a Music, Photos, or Videos file or album into a folder with that person's name. Every file also has **Share**, which opens the device share sheet with that file, and **Remove**. A file larger than 80 MB shares a 12-hour download link instead. Clip and Combine on an All DLIV Users video save the new MP4 in that folder when video convert is on.
 - **Calendar** — shown when `CALENDAR_API_URL` is set (`aws-cdk-calendar`)
 - **PDF Search** — shown when `PDF_SEARCH_API_URL` is set (`aws-cdk-pdf-search`). Search, plus multipart S3 intake of PDFs into the docs bucket.
