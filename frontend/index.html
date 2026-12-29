@@ -60,7 +60,7 @@
     .private-slideshow-photos { list-style: none; padding: 0.4rem 0 0; margin: 0; }
     .private-slideshow-photos li {
       display: flex; align-items: center; gap: 0.6rem; padding: 0.45rem 0;
-      border-top: 1px solid var(--surface-muted);
+      border-top: 1px solid var(--surface-muted); flex-wrap: wrap;
     }
     .private-slideshow-photos img {
       width: 44px; height: 44px; object-fit: cover; border-radius: var(--radius-sm); background: var(--border); flex-shrink: 0;
@@ -73,6 +73,10 @@
     .private-slideshow-photo-copy span {
       display: block; font-size: 0.75rem; color: var(--text-muted); overflow: hidden;
       text-overflow: ellipsis; white-space: nowrap;
+    }
+    #private-browser .private-slideshow-photos .folder-action-btn.is-share-photo,
+    #private-browser .private-slideshow-photos .folder-action-btn.is-share-photo:hover {
+      color: var(--text-muted); background: transparent; border-color: var(--border-strong); cursor: default;
     }
     #private-file-list { list-style: none; padding: 0; margin-top: 0.65rem; }
     #private-file-list li { padding: 0.5rem 0; border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 0.45rem; flex-wrap: nowrap; }

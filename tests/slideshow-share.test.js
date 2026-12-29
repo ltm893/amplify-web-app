@@ -9,6 +9,7 @@ import {
   slideshowPageHash,
   slideshowPageUrl,
   slideshowShareClipboardText,
+  slideshowSharePhotoFilename,
   SLIDESHOW_COPIED_ACTION,
   SLIDESHOW_SHARE_ACTION,
   usersShareTarget,
@@ -111,6 +112,14 @@ test("the copied share text is the short slideshow link", () => {
 test("the share button says Share, then Link copied to Clipboard", () => {
   assert.equal(SLIDESHOW_SHARE_ACTION, "Share");
   assert.equal(SLIDESHOW_COPIED_ACTION, "Link copied to Clipboard");
+});
+
+test("the share photo is the chosen picture, or the first photo", () => {
+  const photos = [{ filename: "one.jpeg" }, { filename: "two.jpeg" }];
+  assert.equal(slideshowSharePhotoFilename(photos, "two.jpeg"), "two.jpeg");
+  assert.equal(slideshowSharePhotoFilename(photos, "missing.jpeg"), "one.jpeg");
+  assert.equal(slideshowSharePhotoFilename(photos, ""), "one.jpeg");
+  assert.equal(slideshowSharePhotoFilename([], "two.jpeg"), "");
 });
 
 test("previous is off on the first photo and next is off on the last", () => {

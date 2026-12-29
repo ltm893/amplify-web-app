@@ -165,6 +165,15 @@ export function slideshowNavState(index, count) {
   };
 }
 
+export function slideshowSharePhotoFilename(photos, coverPhoto) {
+  const names = (Array.isArray(photos) ? photos : [])
+    .map((photo) => String(photo?.filename || "").trim())
+    .filter(Boolean);
+  const cover = String(coverPhoto || "").trim();
+  if (cover && names.includes(cover)) return cover;
+  return names[0] || "";
+}
+
 export function usersShareTarget(album) {
   const id = String(album?.id || "");
   const slash = id.indexOf("/");
