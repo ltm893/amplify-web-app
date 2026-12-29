@@ -4,7 +4,6 @@ import {
   parseSlideshowLocation,
   slideshowNavState,
   slideshowPageUrl,
-  slideshowShareLabel,
   writeSlideshowShareClipboard,
   fillSlideshowShareButton,
 } from './slideshowShare.js';
@@ -426,22 +425,6 @@ function writeSlideshowLocation(target) {
   if (current !== next) history.replaceState(history.state, '', next);
 }
 
-function setShareLabel(name, target) {
-  const label = document.getElementById('slideshowShareName');
-  if (!label) return;
-  if (!name) {
-    label.hidden = true;
-    label.textContent = '';
-    label.removeAttribute('href');
-    return;
-  }
-  label.hidden = false;
-  label.textContent = slideshowShareLabel(name);
-  const href = slideshowPageUrl(target, location.href);
-  if (href) label.setAttribute('href', href);
-  else label.removeAttribute('href');
-}
-
 function setShareTarget(target) {
   currentShareTarget = target;
   const btn = document.getElementById('slideshowCopyLink');
@@ -451,7 +434,6 @@ function setShareTarget(target) {
     btn.hidden = !target;
     fillSlideshowShareButton(btn, target ? target.name : '');
   }
-  setShareLabel(target ? target.name : '', target);
   if (status) status.textContent = '';
   if (fallback) {
     fallback.hidden = true;
@@ -493,7 +475,6 @@ function stopSharedSlideshowView() {
     btn.hidden = true;
     fillSlideshowShareButton(btn, '');
   }
-  setShareLabel('');
 }
 
 async function applySlideshowHash() {
@@ -547,7 +528,7 @@ async function copySlideshowLink() {
     }
   } catch {
     fillSlideshowShareButton(btn, currentShareTarget?.name);
-    if (status) status.textContent = slideshowShareLabel(currentShareTarget?.name);
+    if (status) status.textContent = '';
     if (fallback) {
       fallback.hidden = true;
       fallback.value = '';

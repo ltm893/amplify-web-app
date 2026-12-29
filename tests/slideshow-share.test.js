@@ -9,7 +9,6 @@ import {
   slideshowPageHash,
   slideshowPageUrl,
   slideshowShareClipboardText,
-  slideshowShareLabel,
   SLIDESHOW_COPIED_ACTION,
   SLIDESHOW_SHARE_ACTION,
   usersShareTarget,
@@ -101,12 +100,6 @@ test("short links and old hash links both open the slideshow", () => {
     album: "Bob",
   });
   assert.deepEqual(parseSlideshowLocation("https://dev.dliv.com/"), { kind: "none" });
-});
-
-test("the share label is the slideshow name plus \"on Dliv.com\"", () => {
-  assert.equal(slideshowShareLabel("camping2006"), "camping2006 \"on Dliv.com\"");
-  assert.equal(slideshowShareLabel("  Reunion  "), "Reunion \"on Dliv.com\"");
-  assert.equal(slideshowShareLabel(""), "Slideshow \"on Dliv.com\"");
 });
 
 test("the copied share text is the short slideshow link", () => {

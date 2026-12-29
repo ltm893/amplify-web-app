@@ -53,7 +53,7 @@ import {
 import { latestJobsByName } from "./videoJobs.js";
 import { clipRequest, clipTimesFromMarks, combineRequest, formatMediaTimestamp, isMineMp4Key, suggestEditName } from "./videoEdit.js";
 import { formatFileSize, formatMediaLength, isPlayableAudioKey, isPlayableVideoKey, keepAppTabTitle, skipMediaTime, VIDEO_NUDGE_SECONDS, VIDEO_SKIP_SECONDS } from "./mediaPlay.js";
-import { fillSlideshowShareButton, slideshowPageUrl, slideshowShareLabel, usersShareTarget, writeSlideshowShareClipboard } from "./slideshowShare.js";
+import { fillSlideshowShareButton, slideshowPageUrl, usersShareTarget, writeSlideshowShareClipboard } from "./slideshowShare.js";
 
 let currentPrefix = "";
 let currentUserId = null;
@@ -2820,7 +2820,7 @@ async function copyMySlideshowLink(id, btn) {
     fillSlideshowShareButton(btn, album?.title || "Slideshow", true);
     if (status) status.textContent = "";
   } catch {
-    if (status) status.textContent = slideshowShareLabel(album?.title || "Slideshow");
+    if (status) status.textContent = "";
   }
 }
 

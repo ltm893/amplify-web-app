@@ -134,11 +134,6 @@ export function slideshowPageUrl(target, pageHref) {
   return `${origin}/s/${encodeURIComponent(album)}`;
 }
 
-export function slideshowShareLabel(name) {
-  const title = String(name || "").trim() || "Slideshow";
-  return `${title} "on Dliv.com"`;
-}
-
 export function slideshowShareClipboardText(_name, url) {
   return String(url || "").trim();
 }
