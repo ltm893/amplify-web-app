@@ -1,7 +1,7 @@
 // Shareable page links for public slideshows.
-// Family albums: ?s=<album>
-// User slideshows: ?u=<owner>/<slug>
-// Older hash links still open: #slideshows/<album> and #slideshows/users/<owner>/<slug>
+// Family albums: /s/<album>
+// User slideshows: /u/<owner>/<slug>
+// The player also opens ?s=, ?u=, and older #slideshows links.
 
 function decodePart(value) {
   try {
@@ -107,6 +107,16 @@ export function parseSlideshowLocation(pageHref) {
     if (!owner || !slug) return { kind: "none" };
     return { kind: "users", owner, slug, id: `${owner}/${slug}` };
   }
+  const parts = url.pathname.split("/").filter(Boolean);
+  if (parts[0] === "s" && parts[1]) {
+    const album = decodePart(parts.slice(1).join("/"));
+    if (album) return { kind: "family", album };
+  }
+  if (parts[0] === "u" && parts[1] && parts[2]) {
+    const owner = expandSlideshowOwner(decodePart(parts[1]));
+    const slug = decodePart(parts.slice(2).join("/"));
+    if (owner && slug) return { kind: "users", owner, slug, id: `${owner}/${slug}` };
+  }
   return parseSlideshowHash(url.hash);
 }
 
@@ -117,11 +127,11 @@ export function slideshowPageUrl(target, pageHref) {
     const owner = compactSlideshowOwner(target.owner);
     const slug = String(target.slug || "").trim();
     if (!owner || !slug) return "";
-    return `${origin}/?u=${encodeURIComponent(owner)}/${encodeURIComponent(slug)}`;
+    return `${origin}/u/${encodeURIComponent(owner)}/${encodeURIComponent(slug)}`;
   }
   const album = String(target.album || "").trim();
   if (!album) return "";
-  return `${origin}/?s=${encodeURIComponent(album)}`;
+  return `${origin}/s/${encodeURIComponent(album)}`;
 }
 
 export function slideshowShareLabel(name) {

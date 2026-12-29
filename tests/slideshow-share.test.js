@@ -52,14 +52,14 @@ test("a user slideshow link names the owner and the slug", () => {
 test("a slideshow URL is the short shareable link", () => {
   assert.equal(
     slideshowPageUrl({ kind: "family", album: "Bob" }, "https://dev.dliv.com/index.html#demos"),
-    "https://dev.dliv.com/?s=Bob",
+    "https://dev.dliv.com/s/Bob",
   );
   assert.equal(
     slideshowPageUrl(
       { kind: "users", owner: "abc-123", slug: "reunion" },
       "https://dev.dliv.com/",
     ),
-    "https://dev.dliv.com/?u=abc-123/reunion",
+    "https://dev.dliv.com/u/abc-123/reunion",
   );
   assert.equal(slideshowPageUrl({ kind: "family", album: "Bob" }, ""), "");
 });
@@ -71,7 +71,11 @@ test("a user owner id is shortened in the share link", () => {
   assert.equal(expandSlideshowOwner(compact), owner);
   assert.equal(
     slideshowPageUrl({ kind: "users", owner, slug: "christmas2026" }, "https://dev.dliv.com/"),
-    `https://dev.dliv.com/?u=${compact}/christmas2026`,
+    `https://dev.dliv.com/u/${compact}/christmas2026`,
+  );
+  assert.deepEqual(
+    parseSlideshowLocation(`https://dev.dliv.com/u/${compact}/christmas2026`),
+    { kind: "users", owner, slug: "christmas2026", id: `${owner}/christmas2026` },
   );
   assert.deepEqual(
     parseSlideshowLocation(`https://dev.dliv.com/?u=${compact}/christmas2026`),
@@ -80,6 +84,10 @@ test("a user owner id is shortened in the share link", () => {
 });
 
 test("short links and old hash links both open the slideshow", () => {
+  assert.deepEqual(parseSlideshowLocation("https://dev.dliv.com/s/camping2006"), {
+    kind: "family",
+    album: "camping2006",
+  });
   assert.deepEqual(parseSlideshowLocation("https://dev.dliv.com/?s=camping2006"), {
     kind: "family",
     album: "camping2006",
@@ -102,8 +110,8 @@ test("the share label is the slideshow name plus \"on Dliv.com\"", () => {
 });
 
 test("the copied share text is the short slideshow link", () => {
-  assert.equal(slideshowShareClipboardText("camping2006", "https://dev.dliv.com/?s=camping2006"), "https://dev.dliv.com/?s=camping2006");
-  assert.equal(slideshowShareClipboardText("  Reunion  ", "  https://dev.dliv.com/?s=Reunion  "), "https://dev.dliv.com/?s=Reunion");
+  assert.equal(slideshowShareClipboardText("camping2006", "https://dev.dliv.com/s/camping2006"), "https://dev.dliv.com/s/camping2006");
+  assert.equal(slideshowShareClipboardText("  Reunion  ", "  https://dev.dliv.com/s/Reunion  "), "https://dev.dliv.com/s/Reunion");
   assert.equal(slideshowShareClipboardText("", ""), "");
 });
 

@@ -420,6 +420,7 @@ function writeSlideshowLocation(target) {
   url.hash = '';
   url.searchParams.delete('s');
   url.searchParams.delete('u');
+  if (url.pathname.startsWith('/s/') || url.pathname.startsWith('/u/')) url.pathname = '/';
   const next = `${url.pathname}${url.search}` || '/';
   const current = `${location.pathname}${location.search}${location.hash}`;
   if (current !== next) history.replaceState(history.state, '', next);
