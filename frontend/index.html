@@ -750,7 +750,7 @@
       .pdfsearch-mode-toggle button:last-child { border-radius: 0 0 var(--radius-sm) var(--radius-sm) !important; }
       #pdfsearch-app .pdfsearch-mode-toggle button:not(:first-child):not(:last-child) { border-radius: 0 !important; }
       .tab-btn { padding: 0.42rem 0.6rem 0.48rem !important; font-size: 0.74rem !important; }
-      .slideshow-picker-row { flex-direction: column; }
+      .slideshow-picker-search { width: 100%; }
     }
   </style>
 </head>
@@ -778,18 +778,12 @@
     <div id="panel-slideshows" class="panel active">
       <div class="pdfsearch-card" id="slideshow-picker-card">
         <h4 class="slideshow-picker-title">Slideshows</h4>
-        <div class="slideshow-picker-row">
-          <div class="slideshow-picker-col">
-            <label class="slideshow-picker-label" for="selectAlbum">Family</label>
-            <select id="selectAlbum" class="pdfsearch-select" aria-label="Family slideshows"></select>
-            <p id="familyAlbumStatus" class="slideshow-card-status"></p>
-          </div>
-          <div class="slideshow-picker-col" id="slideshow-picker-users" hidden>
-            <label class="slideshow-picker-label" for="selectSharedAlbum">Users</label>
-            <select id="selectSharedAlbum" class="pdfsearch-select" aria-label="User slideshows"></select>
-            <p id="sharedAlbumStatus" class="slideshow-card-status"></p>
-          </div>
+        <div class="slideshow-picker-search">
+          <label class="slideshow-picker-label" for="slideshowSearch">Slideshows</label>
+          <input id="slideshowSearch" type="search" placeholder="Search slideshows" autocomplete="off" spellcheck="false" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="slideshowSearchList" aria-label="Search slideshows" />
+          <ul id="slideshowSearchList" role="listbox" hidden></ul>
         </div>
+        <p id="slideshowPickerStatus" class="slideshow-card-status"></p>
       </div>
       <div id="headerMessage"></div>
       <div id="slideshow-container">
