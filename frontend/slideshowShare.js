@@ -134,6 +134,19 @@ export function slideshowPageUrl(target, pageHref) {
   return `${origin}/s/${encodeURIComponent(album)}`;
 }
 
+export function slideshowLocationHref(target, pageHref) {
+  const share = slideshowPageUrl(target, pageHref);
+  if (!share) return "";
+  let hash = "";
+  try {
+    hash = new URL(pageHref).hash || "";
+  } catch {
+    hash = "";
+  }
+  if (hash && !hash.startsWith("#slideshows")) return `${share}${hash}`;
+  return share;
+}
+
 export function slideshowShareClipboardText(_name, url) {
   return String(url || "").trim();
 }

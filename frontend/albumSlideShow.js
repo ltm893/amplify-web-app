@@ -3,6 +3,7 @@
 import {
   parseSlideshowLocation,
   slideshowNavState,
+  slideshowLocationHref,
   slideshowPageUrl,
   writeSlideshowShareClipboard,
   fillSlideshowShareButton,
@@ -411,7 +412,7 @@ function setUsersPickerVisible(visible) {
 function writeSlideshowLocation(target) {
   if (applyingSlideshowHash) return;
   if (target) {
-    const share = slideshowPageUrl(target, location.href);
+    const share = slideshowLocationHref(target, location.href);
     if (share && location.href !== share) history.replaceState(history.state, '', share);
     return;
   }

@@ -1,11 +1,13 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import {
   compactSlideshowOwner,
   expandSlideshowOwner,
   parseSlideshowHash,
   parseSlideshowLocation,
   slideshowNavState,
+  slideshowLocationHref,
   slideshowPageHash,
   slideshowPageUrl,
   slideshowShareClipboardText,
@@ -101,6 +103,57 @@ test("short links and old hash links both open the slideshow", () => {
     album: "Bob",
   });
   assert.deepEqual(parseSlideshowLocation("https://dev.dliv.com/"), { kind: "none" });
+});
+
+test("an add-on hash stays on the slideshow page address", () => {
+  const family = { kind: "family", album: "Bob" };
+  const users = { kind: "users", owner: "abc-123", slug: "christmas2026" };
+  const hashes = [
+    "#ancestry?doc=docs/BOX1/test.pdf&page=1",
+    "#pdfsearch?doc=docs/BOX1/test.pdf&page=2",
+    "#demos/My%20Clip.mp4",
+    "#demos",
+    "#friends",
+    "#dropbox",
+  ];
+  for (const hash of hashes) {
+    assert.equal(
+      slideshowLocationHref(family, `https://dev.dliv.com/s/Bob${hash}`),
+      `https://dev.dliv.com/s/Bob${hash}`,
+    );
+    assert.equal(
+      slideshowLocationHref(users, `https://dev.dliv.com/u/abc-123/christmas2026${hash}`),
+      `https://dev.dliv.com/u/abc-123/christmas2026${hash}`,
+    );
+  }
+  assert.equal(
+    slideshowLocationHref(family, "https://dev.dliv.com/#slideshows/Bob"),
+    "https://dev.dliv.com/s/Bob",
+  );
+  assert.equal(
+    slideshowPageUrl(family, "https://dev.dliv.com/s/Bob#ancestry?doc=docs/BOX1/test.pdf&page=1"),
+    "https://dev.dliv.com/s/Bob",
+  );
+});
+
+test("the slideshow player keeps add-on hashes when it rewrites the page address", () => {
+  const player = readFileSync(new URL("../frontend/albumSlideShow.js", import.meta.url), "utf8");
+  assert.match(player, /slideshowLocationHref\(target, location\.href\)/);
+  assert.doesNotMatch(player, /slideshowPageUrl\(target, location\.href\)/);
+});
+
+test("the page still opens Ancestry, PDF Search, and Dropbox from their hashes", () => {
+  const index = readFileSync(new URL("../frontend/index.html", import.meta.url), "utf8");
+  assert.match(index, /panel === 'friends' \|\| panel === 'dropbox'/);
+  assert.match(index, /panel === 'pdfsearch' \|\| panel === 'ancestry'/);
+  assert.match(index, /showPanel\('pdfsearch'/);
+  assert.match(index, /showPanel\('friends'/);
+});
+
+test("Calendar stays on its own page after a slideshow rewrites the address", () => {
+  const index = readFileSync(new URL("../frontend/index.html", import.meta.url), "utf8");
+  assert.match(index, /data-nav="calendar" hidden href="\/calendar.html"/);
+  assert.doesNotMatch(index, /data-nav="calendar" hidden href="\.\/calendar.html"/);
 });
 
 test("the copied share text is the short slideshow link", () => {
