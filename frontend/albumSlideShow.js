@@ -9,6 +9,7 @@ import {
   fillSlideshowShareButton,
 } from './slideshowShare.js';
 import {
+  familyDisplayName,
   filterSlideshowPickerItems,
   findSlideshowPickerItem,
   slideshowPickerItems,
@@ -322,7 +323,7 @@ async function openFamilySlideshow(albumName) {
     stopSlideshowPicker();
     return;
   }
-  headerMessage.innerHTML = loadingHtml(`Getting pics in ${albumName}`);
+  headerMessage.innerHTML = loadingHtml(`Getting pics in ${familyDisplayName(albumName)}`);
   resetSlideElement();
   setCaption('');
   try {
@@ -347,7 +348,7 @@ async function openFamilySlideshow(albumName) {
     setShareTarget({
       kind: 'family',
       album: albumName,
-      name: albumName === 'root' ? 'Photos (root)' : albumName,
+      name: familyDisplayName(albumName),
     });
     syncPickerInput();
     setPickerOpen(false);

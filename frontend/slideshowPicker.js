@@ -1,5 +1,19 @@
+const FAMILY_NAME_ALIASES = [
+  [/christmass/gi, "christmas"],
+];
+
+export function familyDisplayName(name) {
+  const album = String(name || "").trim();
+  if (!album) return "";
+  if (album === "root") return "Photos (root)";
+  return FAMILY_NAME_ALIASES.reduce(
+    (label, [pattern, replacement]) => label.replace(pattern, replacement),
+    album,
+  );
+}
+
 function familyLabel(name) {
-  return name === "root" ? "Photos (root)" : name;
+  return familyDisplayName(name);
 }
 
 function usersLabel(album) {
